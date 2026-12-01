@@ -7,4 +7,5 @@ build
 captures
 .cxx
 local.properties
+sign.properties
 key.jks

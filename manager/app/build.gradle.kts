@@ -1,6 +1,7 @@
 @file:Suppress("UnstableApiUsage")
 
 import com.google.protobuf.gradle.id
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.agp.app)
@@ -27,6 +28,19 @@ val defaultManagerPackageName = if (isPrBuild) "me.weishu.kernelsu.pr" else "me.
 val defaultManagerName = if (isPrBuild) "KernelSU PR" else "KernelSU"
 val managerPackageName = project.findProperty("KSU_PACKAGE_NAME")?.toString() ?: defaultManagerPackageName
 val managerName = project.findProperty("KSU_NAME")?.toString() ?: defaultManagerName
+
+val localSigningFile = rootProject.file("sign.properties")
+if (localSigningFile.isFile && !project.hasProperty("KEYSTORE_FILE")) {
+    val signing = Properties().apply { localSigningFile.inputStream().use(::load) }
+    for (name in listOf("KEYSTORE_FILE", "KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")) {
+        val value = signing.getProperty(name)
+        require(!value.isNullOrEmpty()) { "$name is required in sign.properties" }
+        extra[name] = value
+    }
+    require(rootProject.file(signing.getProperty("KEYSTORE_FILE")).isFile) {
+        "The keystore specified in sign.properties does not exist"
+    }
+}
 
 apksign {
     storeFileProperty = "KEYSTORE_FILE"
