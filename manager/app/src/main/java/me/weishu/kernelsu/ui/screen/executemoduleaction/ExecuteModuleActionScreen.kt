@@ -39,10 +39,10 @@ fun ExecuteModuleActionScreen(moduleId: String, fromShortcut: Boolean = false) {
 
     fun showMessage(message: String) {
         scope.launch {
-            if (uiMode == UiMode.Material) {
-                snackbarHost.showSnackbar(message)
-            } else {
+            if (uiMode == UiMode.Miuix) {
                 Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            } else {
+                snackbarHost.showSnackbar(message)
             }
         }
     }
@@ -79,5 +79,6 @@ fun ExecuteModuleActionScreen(moduleId: String, fromShortcut: Boolean = false) {
     when (uiMode) {
         UiMode.Miuix -> ExecuteModuleActionScreenMiuix(state, actions)
         UiMode.Material -> ExecuteModuleActionScreenMaterial(state, actions, snackbarHost)
+        UiMode.Coui -> ExecuteModuleActionScreenCoui(state, actions, snackbarHost)
     }
 }

@@ -19,15 +19,19 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -40,10 +44,6 @@ import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.KeyEventBlocker
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
-import me.weishu.kernelsu.ui.component.material.managerVerticalScroll
-import me.weishu.kernelsu.ui.component.material.ManagerFloatingActionButton
-import me.weishu.kernelsu.ui.component.material.ManagerTopAppBar
-import me.weishu.kernelsu.ui.component.material.ManagerTopBarButton
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
 import me.weishu.kernelsu.ui.component.material.TopBarBackButton
 import me.weishu.kernelsu.ui.component.material.expressiveTopAppBarColors
@@ -69,7 +69,7 @@ fun FlashScreenMaterial(
                 modifier = Modifier.let { if (state.flashingStatus == FlashingStatus.SUCCESS) it else it.safeDrawingPadding() })
         },
         topBar = {
-            ManagerTopAppBar(
+            TopAppBar(
                 title = {
                     Text(
                         stringResource(
@@ -86,7 +86,7 @@ fun FlashScreenMaterial(
                     TopBarBackButton(onClick = actions.onBack)
                 },
                 actions = {
-                    ManagerTopBarButton(onClick = actions.onSaveLog) {
+                    IconButton(onClick = actions.onSaveLog) {
                         Icon(Icons.Filled.Save, stringResource(R.string.save_log))
                     }
                 }
@@ -95,7 +95,7 @@ fun FlashScreenMaterial(
         floatingActionButton = {
             if (state.flashingStatus == FlashingStatus.SUCCESS) {
                 val isRebootAction = state.showRebootAction
-                ManagerFloatingActionButton(
+                SmallExtendedFloatingActionButton(
                     onClick = { if (!state.actionInProgress) { if (isRebootAction) actions.onReboot() else actions.onClose() } },
                     expanded = !state.actionInProgress,
                     icon = {
@@ -107,7 +107,11 @@ fun FlashScreenMaterial(
                             Icon(Icons.Filled.Close, null)
                         }
                     },
-                    label = stringResource(if (isRebootAction) state.rebootLabelRes else R.string.close),
+                    text = {
+                        Text(
+                            stringResource(if (isRebootAction) state.rebootLabelRes else R.string.close)
+                        )
+                    },
                     modifier = Modifier.padding(
                         bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
                                 WindowInsets.captionBar.asPaddingValues().calculateBottomPadding(),
@@ -131,7 +135,7 @@ fun FlashScreenMaterial(
                     start = innerPadding.calculateStartPadding(layoutDirection),
                     end = innerPadding.calculateEndPadding(layoutDirection),
                 )
-                .managerVerticalScroll(scrollState)
+                .verticalScroll(scrollState)
         ) {
             LaunchedEffect(state.text) {
                 scrollState.animateScrollTo(scrollState.maxValue)

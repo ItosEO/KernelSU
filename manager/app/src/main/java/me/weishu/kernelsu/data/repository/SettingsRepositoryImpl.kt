@@ -11,7 +11,7 @@ import com.topjohnwu.superuser.ShellUtils
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.magica.BootCompletedReceiver
-import me.weishu.kernelsu.ui.UiStyle
+import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.screen.modulerepo.RepoSort
 import me.weishu.kernelsu.ui.util.execKsud
 import me.weishu.kernelsu.ui.util.getFeaturePersistValue
@@ -45,7 +45,7 @@ class SettingsRepositoryImpl : SettingsRepository {
     }
 
     override var uiMode: String
-        get() = prefs.getString("ui_mode", UiStyle.Miuix.value) ?: UiStyle.Miuix.value
+        get() = prefs.getString("ui_mode", UiMode.DEFAULT_VALUE) ?: UiMode.DEFAULT_VALUE
         set(value) = prefs.edit { putString("ui_mode", value) }
 
     override var checkUpdate: Boolean

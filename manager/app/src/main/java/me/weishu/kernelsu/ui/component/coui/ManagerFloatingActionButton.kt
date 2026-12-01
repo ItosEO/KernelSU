@@ -1,4 +1,4 @@
-package me.weishu.kernelsu.ui.component.material
+package me.weishu.kernelsu.ui.component.coui
 
 import android.os.Build
 import android.util.Log
@@ -15,9 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -44,8 +42,6 @@ import com.itos.coui.floatingactionbutton.CouiFabDefaults
 import com.itos.coui.floatingactionbutton.Fab
 import com.itos.coui.shape.CouiShape
 import com.itos.coui.theme.CouiTheme
-import me.weishu.kernelsu.ui.LocalUiStyle
-import me.weishu.kernelsu.ui.UiStyle
 
 @Composable
 fun ManagerFloatingActionButton(
@@ -57,23 +53,6 @@ fun ManagerFloatingActionButton(
     size: Dp = 48.dp,
     showLabelInCoui: Boolean = true,
 ) {
-    if (LocalUiStyle.current != UiStyle.Coui) {
-        SmallExtendedFloatingActionButton(
-            onClick = onClick,
-            expanded = expanded,
-            icon = icon,
-            text = {
-                val layout = rememberTextMeasurer().measure(
-                    label, style = LocalTextStyle.current, overflow = TextOverflow.Clip, softWrap = false, maxLines = 1,
-                )
-                with(LocalDensity.current) {
-                    FabLabel(layout, Modifier.size(layout.size.width.toDp(), layout.size.height.toDp()))
-                }
-            },
-            modifier = modifier,
-        )
-        return
-    }
 
     val labelStart = 48.dp
     val labelEnd = 16.dp

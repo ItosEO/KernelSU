@@ -213,5 +213,13 @@ fun ModulePager(
             actions = actions,
             bottomInnerPadding = bottomInnerPadding,
         )
+
+        UiMode.Coui -> ModulePagerCoui(
+            uiState = rawUiState,
+            confirmDialogState = rawUiState.confirmDialogState,
+            moduleEvent = viewModel.moduleEvent,
+            actions = actions,
+            bottomInnerPadding = bottomInnerPadding,
+        )
     }
 }

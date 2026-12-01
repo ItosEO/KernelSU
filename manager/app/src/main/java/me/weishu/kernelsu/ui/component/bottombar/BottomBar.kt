@@ -119,6 +119,7 @@ fun BottomBar(
     when (LocalUiMode.current) {
         UiMode.Miuix -> BottomBarMiuix(blurBackdrop, backdrop, navigationBadge, modifier)
         UiMode.Material -> BottomBarMaterial(navigationBadge)
+        UiMode.Coui -> BottomBarCoui(navigationBadge)
     }
 }
 
@@ -130,5 +131,6 @@ fun SideRail(
     when (LocalUiMode.current) {
         UiMode.Miuix -> NavigationRailMiuix(navigationBadge, modifier)
         UiMode.Material -> NavigationRailMaterial(navigationBadge, modifier)
+        UiMode.Coui -> NavigationRailCoui(navigationBadge, modifier)
     }
 }

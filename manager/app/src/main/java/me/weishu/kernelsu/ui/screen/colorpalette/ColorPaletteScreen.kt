@@ -18,9 +18,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.KernelSUApplication
 import me.weishu.kernelsu.ui.LocalUiMode
-import me.weishu.kernelsu.ui.LocalUiStyle
 import me.weishu.kernelsu.ui.UiMode
-import me.weishu.kernelsu.ui.UiStyle
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.theme.ColorMode
 import me.weishu.kernelsu.ui.viewmodel.SettingsViewModel
@@ -33,7 +31,7 @@ fun ColorPaletteScreen() {
     val activityScope = (activity as? LifecycleOwner)?.lifecycleScope
     val viewModel = viewModel<SettingsViewModel>()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val useCoui = LocalUiStyle.current == UiStyle.Coui
+    val useCoui = LocalUiMode.current == UiMode.Coui
     var predictiveBackLoading by remember { mutableStateOf(false) }
     fun applyPredictiveBack(enabled: Boolean) {
         viewModel.setEnablePredictiveBack(enabled)
@@ -91,6 +89,7 @@ fun ColorPaletteScreen() {
 
     when (LocalUiMode.current) {
         UiMode.Miuix -> ColorPaletteScreenMiuix(state, actions)
-        UiMode.Material -> ColorPaletteScreenMaterial(state, actions, predictiveBackLoading)
+        UiMode.Material -> ColorPaletteScreenMaterial(state, actions)
+        UiMode.Coui -> ColorPaletteScreenCoui(state, actions, predictiveBackLoading)
     }
 }

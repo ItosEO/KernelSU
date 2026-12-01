@@ -42,7 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.UiStyle
+import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.component.KsuIsValid
 import me.weishu.kernelsu.ui.component.dialog.rememberLoadingDialog
 import me.weishu.kernelsu.ui.component.miuix.SendLogDialog
@@ -152,7 +152,7 @@ fun SettingPagerMiuix(
                         OverlayDropdownPreference(
                             title = stringResource(id = R.string.settings_ui_mode),
                             summary = stringResource(id = R.string.settings_ui_mode_summary),
-                            items = UiStyle.entries.map { it.label },
+                            items = UiMode.entries.map { it.label },
                             startAction = {
                                 Icon(
                                     Icons.Rounded.DisplaySettings,
@@ -161,8 +161,8 @@ fun SettingPagerMiuix(
                                     tint = colorScheme.onBackground
                                 )
                             },
-                            selectedIndex = uiState.uiStyle.ordinal,
-                            onSelectedIndexChange = actions.onSetUiStyleIndex
+                            selectedIndex = uiState.uiMode.ordinal,
+                            onSelectedIndexChange = actions.onSetUiModeIndex
                         )
                         ArrowPreference(
                             title = stringResource(id = R.string.settings_theme),

@@ -12,33 +12,29 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.LocalUiStyle
-import me.weishu.kernelsu.ui.UiStyle
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
-import me.weishu.kernelsu.ui.component.material.ManagerLargeTopAppBar
-import me.weishu.kernelsu.ui.component.material.LargeTopBarContentSpacing
-import me.weishu.kernelsu.ui.component.material.ManagerTopBarButton
-import me.weishu.kernelsu.ui.component.material.ManagerTopBarScrollBehavior
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.component.material.SegmentedTextField
 import me.weishu.kernelsu.ui.component.material.TopBarBackButton
 import me.weishu.kernelsu.ui.component.material.expressiveTopAppBarColors
-import me.weishu.kernelsu.ui.component.material.managerVerticalScroll
-import me.weishu.kernelsu.ui.component.material.rememberManagerTopBarScrollBehavior
 import me.weishu.kernelsu.ui.component.profile.RootProfileConfig
 
 @Composable
@@ -46,11 +42,9 @@ fun TemplateEditorScreenMaterial(
     state: TemplateEditorUiState,
     actions: TemplateEditorActions,
 ) {
-    val scrollBehavior = rememberManagerTopBarScrollBehavior()
-    val topSpacing = 13.dp - if (scrollBehavior.coui != null) LargeTopBarContentSpacing else 0.dp
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
 
     ExpressiveScaffold(
-        topBarScrollBehavior = scrollBehavior,
         topBar = {
             TopBar(
                 title = if (state.isCreation) {
@@ -72,9 +66,11 @@ fun TemplateEditorScreenMaterial(
     ) { innerPadding ->
         Column(
             modifier = Modifier
+                .padding(innerPadding)
+                .padding(top = 13.dp)
                 .imePadding()
                 .nestedScroll(scrollBehavior.nestedScrollConnection)
-                .managerVerticalScroll(rememberScrollState(), Modifier.padding(innerPadding).padding(top = topSpacing))
+                .verticalScroll(rememberScrollState())
         ) {
             SegmentedColumn(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
@@ -176,9 +172,9 @@ private fun TopBar(
     onBack: () -> Unit,
     onDelete: () -> Unit = {},
     onSave: () -> Unit = {},
-    scrollBehavior: ManagerTopBarScrollBehavior? = null
+    scrollBehavior: TopAppBarScrollBehavior? = null
 ) {
-    ManagerLargeTopAppBar(
+    LargeFlexibleTopAppBar(
         title = {
             Column {
                 Text(title)
@@ -194,25 +190,16 @@ private fun TopBar(
             TopBarBackButton(onClick = onBack)
         },
         actions = {
-            if (readOnly) return@ManagerLargeTopAppBar
-            val useCoui = LocalUiStyle.current == UiStyle.Coui
-            ManagerTopBarButton(onClick = onDelete) {
+            if (readOnly) return@LargeFlexibleTopAppBar
+            IconButton(onClick = onDelete) {
                 Icon(
-                    imageVector = if (useCoui) {
-                        ImageVector.vectorResource(R.drawable.manager_coui_module_trash)
-                    } else {
-                        Icons.Filled.DeleteForever
-                    },
+                    Icons.Filled.DeleteForever,
                     contentDescription = stringResource(id = R.string.app_profile_template_delete)
                 )
             }
-            ManagerTopBarButton(onClick = onSave) {
+            IconButton(onClick = onSave) {
                 Icon(
-                    imageVector = if (useCoui) {
-                        ImageVector.vectorResource(R.drawable.manager_coui_template_save)
-                    } else {
-                        Icons.Filled.Save
-                    },
+                    imageVector = Icons.Filled.Save,
                     contentDescription = stringResource(id = R.string.app_profile_template_save)
                 )
             }

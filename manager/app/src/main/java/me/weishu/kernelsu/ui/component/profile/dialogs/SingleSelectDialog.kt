@@ -2,24 +2,20 @@ package me.weishu.kernelsu.ui.component.profile.dialogs
 
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogActionStyle
-import com.itos.coui.dialog.CouiSingleChoiceItem
-import com.itos.coui.dialog.SingleChoiceDialog
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.LocalUiStyle
-import me.weishu.kernelsu.ui.UiStyle
-import me.weishu.kernelsu.ui.component.material.ExpressiveDialog
+import me.weishu.kernelsu.ui.LocalUiMode
+import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.component.material.SegmentedRadioItem
 
@@ -31,41 +27,36 @@ fun <T : Any> SingleSelectDialog(
     itemTitle: (T) -> String,
     onConfirm: (T) -> Unit,
     onDismiss: () -> Unit,
-    visible: Boolean,
+    visible: Boolean = true,
     confirmActionStyle: CouiDialogActionStyle = CouiDialogActionStyle.Secondary,
 ) {
-    val coui = LocalUiStyle.current == UiStyle.Coui
-    if (!coui && !visible) return
-
-    var selected by remember { mutableStateOf(selectedItem) }
-    val accept: () -> Unit = {
-        onConfirm(selected)
-        onDismiss()
-    }
-    val confirmText = stringResource(R.string.confirm)
-    val cancelText = stringResource(android.R.string.cancel)
-    if (coui) {
-        LaunchedEffect(visible) {
-            if (visible) selected = selectedItem
+    when (LocalUiMode.current) {
+        UiMode.Miuix, UiMode.Material -> {
+            if (visible) {
+                SingleSelectDialogMaterial(title, items, selectedItem, itemTitle, onConfirm, onDismiss)
+            }
         }
-        SingleChoiceDialog(
-            visible = visible,
-            title = title,
-            items = items.map { CouiSingleChoiceItem(value = it, text = itemTitle(it)) },
-            selectedValue = selected,
-            onItemSelected = { selected = it },
-            onDismissRequest = onDismiss,
-            actionRows = listOf(
-                listOf(
-                    CouiDialogAction(cancelText, onDismiss),
-                    CouiDialogAction(confirmText, accept, style = confirmActionStyle),
-                ),
-            ),
-        )
-        return
-    }
 
-    ExpressiveDialog(
+        UiMode.Coui -> SingleSelectDialogCoui(
+            title, items, selectedItem, itemTitle, onConfirm, onDismiss,
+            visible = visible,
+            confirmActionStyle = confirmActionStyle,
+        )
+    }
+}
+
+@Composable
+private fun <T : Any> SingleSelectDialogMaterial(
+    title: String,
+    items: List<T>,
+    selectedItem: T,
+    itemTitle: (T) -> String,
+    onConfirm: (T) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var selected by remember { mutableStateOf(selectedItem) }
+
+    AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -83,13 +74,18 @@ fun <T : Any> SingleSelectDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = accept) {
-                Text(confirmText)
+            TextButton(
+                onClick = {
+                    onConfirm(selected)
+                    onDismiss()
+                }
+            ) {
+                Text(stringResource(R.string.confirm))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(cancelText)
+                Text(stringResource(android.R.string.cancel))
             }
         }
     )

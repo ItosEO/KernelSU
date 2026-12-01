@@ -32,27 +32,19 @@ fun rememberKernelSUColorScheme(
     isAmoled: Boolean,
     paletteStyle: PaletteStyle,
     colorSpec: ColorSpec.SpecVersion,
-    useWallpaperRoleSeeds: Boolean = false,
 ): ColorScheme {
     val context = LocalContext.current
-    val wallpaper = if (seedColor == Color.Unspecified) {
-        if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    val seed = if (seedColor == Color.Unspecified) {
+        (if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)).primary
     } else {
-        null
+        seedColor
     }
-    val wallpaperRoles = wallpaper.takeIf { useWallpaperRoleSeeds }
     return rememberDynamicColorScheme(
-        seedColor = if (wallpaperRoles != null) Color.Unspecified else wallpaper?.primary ?: seedColor,
+        seedColor = seed,
         isDark = isDark,
         isAmoled = isAmoled,
         style = paletteStyle,
         specVersion = colorSpec.effectiveFor(paletteStyle),
-        primary = wallpaperRoles?.primary,
-        secondary = wallpaperRoles?.secondary,
-        tertiary = wallpaperRoles?.tertiary,
-        neutral = wallpaperRoles?.surface,
-        neutralVariant = wallpaperRoles?.surfaceVariant,
-        error = wallpaperRoles?.error,
     ).amoledBackground(isAmoled)
 }
 

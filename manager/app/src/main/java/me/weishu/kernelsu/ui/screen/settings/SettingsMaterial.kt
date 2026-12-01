@@ -2,13 +2,21 @@ package me.weishu.kernelsu.ui.screen.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Article
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Rule
 import androidx.compose.material.icons.filled.Adb
 import androidx.compose.material.icons.filled.AdminPanelSettings
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.DeveloperMode
@@ -23,8 +31,12 @@ import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.SystemUpdateAlt
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,32 +44,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.itos.coui.layout.CouiPageDefaults
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.LocalUiStyle
-import me.weishu.kernelsu.ui.UiStyle
+import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.component.KsuIsValid
-import me.weishu.kernelsu.ui.component.ManagerPageScaffold
-import me.weishu.kernelsu.ui.component.material.ManagerNextIcon
+import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.component.material.SegmentedDropdownItem
 import me.weishu.kernelsu.ui.component.material.SegmentedListItem
 import me.weishu.kernelsu.ui.component.material.SegmentedSwitchItem
-import me.weishu.kernelsu.ui.component.material.SendLogListItem
+import me.weishu.kernelsu.ui.component.material.SendLogBottomSheet
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
+import me.weishu.kernelsu.ui.component.material.expressiveTopAppBarColors
 import me.weishu.kernelsu.ui.component.uninstalldialog.UninstallDialog
-
-private val settingsDividerStartIndent =
-    CouiPageDefaults.rowPadding + CouiPageDefaults.iconSize + CouiPageDefaults.iconSpacing
-
-@Composable
-private fun settingsIcon(drawable: Int, materialIcon: ImageVector): ImageVector =
-    if (LocalUiStyle.current == UiStyle.Coui) ImageVector.vectorResource(drawable) else materialIcon
 
 /**
  * @author weishu
@@ -69,27 +71,36 @@ fun SettingPagerMaterial(
     actions: SettingsScreenActions,
     bottomInnerPadding: Dp,
 ) {
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     val snackBarHost = remember { SnackbarHostState() }
     val showUninstallDialog = rememberSaveable { mutableStateOf(false) }
+    var showBottomSheet by remember { mutableStateOf(false) }
 
     UninstallDialog(
         show = showUninstallDialog.value,
         onDismissRequest = { showUninstallDialog.value = false }
     )
 
-    ManagerPageScaffold(
-        title = stringResource(R.string.settings),
+    ExpressiveScaffold(
+        topBar = {
+            TopBar(scrollBehavior = scrollBehavior)
+        },
         snackbarHost = { SnackBarHost(hostState = snackBarHost, modifier = Modifier.padding(bottom = bottomInnerPadding)) },
-    ) { contentModifier ->
-        Column(modifier = contentModifier) {
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .padding(paddingValues)
+                .nestedScroll(scrollBehavior.nestedScrollConnection)
+                .verticalScroll(rememberScrollState())
+        ) {
             KsuIsValid {
                 SegmentedColumn(
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
-                    couiDividerStartIndent = settingsDividerStartIndent,
                     content = listOf(
                         {
                             SegmentedSwitchItem(
-                                icon = settingsIcon(R.drawable.manager_coui_check_update, Icons.Filled.SystemUpdate),
+                                icon = Icons.Filled.SystemUpdate,
                                 title = stringResource(id = R.string.settings_check_update),
                                 summary = stringResource(id = R.string.settings_check_update_summary),
                                 checked = uiState.checkUpdate,
@@ -98,7 +109,7 @@ fun SettingPagerMaterial(
                         },
                         {
                             SegmentedSwitchItem(
-                                icon = settingsIcon(R.drawable.manager_coui_check_module_update, Icons.Filled.SystemUpdateAlt),
+                                icon = Icons.Filled.SystemUpdateAlt,
                                 title = stringResource(id = R.string.settings_module_check_update),
                                 summary = stringResource(id = R.string.settings_check_update_summary),
                                 checked = uiState.checkModuleUpdate,
@@ -111,16 +122,15 @@ fun SettingPagerMaterial(
 
             SegmentedColumn(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
-                couiDividerStartIndent = settingsDividerStartIndent,
                 content = buildList {
                     add {
                         SegmentedDropdownItem(
                             icon = Icons.Filled.DisplaySettings,
                             title = stringResource(id = R.string.settings_ui_mode),
                             summary = stringResource(id = R.string.settings_ui_mode_summary),
-                            items = UiStyle.entries.map { it.label },
-                            selectedIndex = uiState.uiStyle.ordinal,
-                            onItemSelected = actions.onSetUiStyleIndex
+                            items = UiMode.entries.map { it.label },
+                            selectedIndex = uiState.uiMode.ordinal,
+                            onItemSelected = actions.onSetUiModeIndex
                         )
                     }
                     add {
@@ -130,7 +140,10 @@ fun SettingPagerMaterial(
                             supportingContent = { Text(stringResource(id = R.string.settings_theme_summary)) },
                             leadingContent = { Icon(Icons.Filled.Palette, stringResource(id = R.string.settings_theme)) },
                             trailingContent = {
-                                ManagerNextIcon()
+                                Icon(
+                                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                    null
+                                )
                             }
                         )
                     }
@@ -146,11 +159,12 @@ fun SettingPagerMaterial(
                             onClick = actions.onOpenProfileTemplate,
                             headlineContent = { Text(profileTemplate) },
                             supportingContent = { Text(stringResource(id = R.string.settings_profile_template_summary)) },
-                            leadingContent = {
-                                Icon(settingsIcon(R.drawable.manager_coui_settings_template, Icons.Filled.Description), profileTemplate)
-                            },
+                            leadingContent = { Icon(Icons.Filled.Description, profileTemplate) },
                             trailingContent = {
-                                ManagerNextIcon()
+                                Icon(
+                                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                    null
+                                )
                             }
                         )
                     }
@@ -166,7 +180,6 @@ fun SettingPagerMaterial(
 
                 SegmentedColumn(
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
-                    couiDividerStartIndent = settingsDividerStartIndent,
                     content = listOf(
                         {
                             val suSummary = when (uiState.suCompatStatus) {
@@ -176,7 +189,7 @@ fun SettingPagerMaterial(
                                 else -> stringResource(id = R.string.settings_sucompat_summary)
                             }
                             SegmentedDropdownItem(
-                                icon = settingsIcon(R.drawable.manager_coui_settings_sucompat, Icons.Filled.AdminPanelSettings),
+                                icon = Icons.Filled.AdminPanelSettings,
                                 title = stringResource(id = R.string.settings_sucompat),
                                 summary = suSummary,
                                 items = suCompatModeItems,
@@ -209,7 +222,7 @@ fun SettingPagerMaterial(
                                 else -> stringResource(id = R.string.settings_selinux_hide_summary)
                             }
                             SegmentedSwitchItem(
-                                icon = settingsIcon(R.drawable.manager_coui_selinux_hide, Icons.Filled.Security),
+                                icon = Icons.Filled.Security,
                                 title = stringResource(id = R.string.settings_selinux_hide),
                                 summary = selinuxHideSummary,
                                 enabled = uiState.selinuxHideStatus == "supported",
@@ -225,7 +238,7 @@ fun SettingPagerMaterial(
                                 else -> stringResource(id = R.string.settings_sulog_summary)
                             }
                             SegmentedSwitchItem(
-                                icon = settingsIcon(R.drawable.manager_coui_settings_sulog, Icons.AutoMirrored.Filled.Article),
+                                icon = Icons.AutoMirrored.Filled.Article,
                                 title = stringResource(id = R.string.settings_sulog),
                                 summary = sulogSummary,
                                 enabled = uiState.sulogStatus == "supported",
@@ -257,7 +270,7 @@ fun SettingPagerMaterial(
                                 else -> stringResource(id = R.string.settings_shell_su_adb_only_summary)
                             }
                             SegmentedSwitchItem(
-                                icon = settingsIcon(R.drawable.manager_coui_settings_shell_adb_only, Icons.Filled.VerifiedUser),
+                                icon = Icons.Filled.VerifiedUser,
                                 title = stringResource(id = R.string.settings_shell_su_adb_only),
                                 summary = shellSuAdbOnlySummary,
                                 enabled = uiState.shellSuAdbOnlyStatus == "supported",
@@ -280,7 +293,6 @@ fun SettingPagerMaterial(
 
                 SegmentedColumn(
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
-                    couiDividerStartIndent = settingsDividerStartIndent,
                     content = listOf(
                         {
                             SegmentedSwitchItem(
@@ -302,7 +314,7 @@ fun SettingPagerMaterial(
                         },
                         {
                             SegmentedSwitchItem(
-                                icon = settingsIcon(R.drawable.manager_coui_settings_auto_jailbreak, Icons.Filled.FlashOn),
+                                icon = Icons.Filled.FlashOn,
                                 title = stringResource(id = R.string.settings_auto_jailbreak),
                                 summary = stringResource(id = R.string.settings_auto_jailbreak_summary),
                                 enabled = uiState.isLateLoadMode,
@@ -324,9 +336,7 @@ fun SettingPagerMaterial(
                                 onClick = { showUninstallDialog.value = true },
                                 enabled = !uiState.isLateLoadMode,
                                 headlineContent = { Text(uninstall) },
-                                leadingContent = {
-                                    Icon(settingsIcon(R.drawable.manager_coui_settings_uninstall, Icons.Filled.Delete), uninstall)
-                                },
+                                leadingContent = { Icon(Icons.Filled.Delete, uninstall) }
                             )
                         }
                     )
@@ -335,16 +345,26 @@ fun SettingPagerMaterial(
 
             SegmentedColumn(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
-                couiDividerStartIndent = settingsDividerStartIndent,
                 content = listOf(
-                    { SendLogListItem(snackBarHost) },
+                    {
+                        SegmentedListItem(
+                            onClick = { showBottomSheet = true },
+                            headlineContent = { Text(stringResource(id = R.string.send_log)) },
+                            leadingContent = {
+                                Icon(
+                                    Icons.Filled.BugReport,
+                                    stringResource(id = R.string.send_log)
+                                )
+                            },
+                        )
+                    },
                     {
                         SegmentedListItem(
                             onClick = actions.onOpenAbout,
                             headlineContent = { Text(stringResource(id = R.string.about)) },
                             leadingContent = {
                                 Icon(
-                                    settingsIcon(R.drawable.manager_coui_settings_about, Icons.Filled.Info),
+                                    Icons.Filled.Info,
                                     stringResource(id = R.string.about)
                                 )
                             },
@@ -354,7 +374,26 @@ fun SettingPagerMaterial(
             )
 
             Spacer(modifier = Modifier.height(8.dp))
+
+            if (showBottomSheet) {
+                SendLogBottomSheet(
+                    onDismiss = { showBottomSheet = false },
+                    snackbarHostState = snackBarHost,
+                )
+            }
             Spacer(modifier = Modifier.height(bottomInnerPadding))
         }
     }
+}
+
+@Composable
+private fun TopBar(
+    scrollBehavior: TopAppBarScrollBehavior? = null
+) {
+    LargeFlexibleTopAppBar(
+        title = { Text(stringResource(R.string.settings)) },
+        colors = expressiveTopAppBarColors(),
+        windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+        scrollBehavior = scrollBehavior
+    )
 }

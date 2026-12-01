@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -25,22 +26,30 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CheckableDropdownMenuItem
+import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,20 +64,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.itos.coui.dialog.CouiDialogAction
-import com.itos.coui.dialog.CouiDialogDefaults
-import com.itos.coui.dialog.Dialog as CouiDialog
-import com.itos.coui.menu.CouiMenuItem
-import com.itos.coui.menu.rememberCouiWindowBackdrop
-import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.LocalUiStyle
-import me.weishu.kernelsu.ui.UiStyle
 import me.weishu.kernelsu.ui.component.ScrollToTopOnChange
-import me.weishu.kernelsu.ui.component.material.CompactSearchListSpacing
-import me.weishu.kernelsu.ui.component.material.ManagerTopBarButton
-import me.weishu.kernelsu.ui.component.material.ManagerTopBarMenu
-import me.weishu.kernelsu.ui.component.material.ExpressiveDialog
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.SearchAppBar
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
@@ -77,9 +74,6 @@ import me.weishu.kernelsu.ui.component.material.SegmentedItem
 import me.weishu.kernelsu.ui.component.material.SegmentedListItem
 import me.weishu.kernelsu.ui.component.material.TonalCard
 import me.weishu.kernelsu.ui.component.material.TopBarBackButton
-import me.weishu.kernelsu.ui.component.material.rememberManagerOverscrollEffect
-import me.weishu.kernelsu.ui.component.material.rememberManagerTopBarScrollBehavior
-import me.weishu.kernelsu.ui.component.material.withoutTopPadding
 import me.weishu.kernelsu.ui.component.statustag.StatusTag
 import me.weishu.kernelsu.ui.util.SulogEntry
 import me.weishu.kernelsu.ui.util.SulogEventFilter
@@ -89,8 +83,7 @@ fun SulogScreenMaterial(
     state: SulogScreenState,
     actions: SulogActions,
 ) {
-    val useCoui = LocalUiStyle.current == UiStyle.Coui
-    val scrollBehavior = if (useCoui) null else rememberManagerTopBarScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     val pullToRefreshState = rememberPullToRefreshState()
     val listState = rememberLazyListState()
     val searchListState = rememberLazyListState()
@@ -104,15 +97,16 @@ fun SulogScreenMaterial(
         localSearchText = state.searchText
     }
 
-    SulogDetailDialog(
-        entry = selectedEntry,
-        onDismiss = { selectedEntry = null },
-    )
+    if (selectedEntry != null) {
+        SulogDetailDialog(
+            entry = selectedEntry!!,
+            onDismiss = { selectedEntry = null },
+        )
+    }
 
     val snackbarHostState = remember { SnackbarHostState() }
 
     ExpressiveScaffold(
-        topBarScrollBehavior = scrollBehavior,
         topBar = {
             SearchAppBar(
                 snackbarHostState = snackbarHostState,
@@ -130,38 +124,47 @@ fun SulogScreenMaterial(
                     TopBarBackButton(onClick = actions.onBack)
                 },
                 actions = {
-                    ManagerTopBarButton(onClick = actions.onCleanFile) {
+                    IconButton(onClick = actions.onCleanFile) {
                         Icon(
                             imageVector = Icons.Filled.DeleteSweep,
                             contentDescription = stringResource(R.string.sulog_clean_title),
                         )
                     }
-                    ManagerTopBarMenu(
-                        expanded = showFilterMenu,
-                        onExpandedChange = { showFilterMenu = it },
-                        items = SulogEventFilter.entries.map { filter ->
-                            CouiMenuItem(
-                                value = filter,
-                                text = sulogFilterLabel(filter),
-                                checked = filter in state.selectedFilters,
-                            )
-                        },
-                        onItemClick = { filter ->
-                            haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                            actions.onToggleFilter(filter)
-                        },
-                        materialMenuInsideButton = false,
-                    ) {
+                    IconButton(onClick = { showFilterMenu = true }) {
                         Icon(
                             imageVector = Icons.Filled.FilterList,
                             contentDescription = stringResource(R.string.sulog_filter_title),
                         )
                     }
+                    DropdownMenuPopup(
+                        expanded = showFilterMenu,
+                        onDismissRequest = { showFilterMenu = false },
+                    ) {
+                        val filters = SulogEventFilter.entries
+                        DropdownMenuGroup(shapes = MenuDefaults.groupShapes()) {
+                            filters.forEachIndexed { index, filter ->
+                                CheckableDropdownMenuItem(
+                                    text = { Text(sulogFilterLabel(filter)) },
+                                    checked = filter in state.selectedFilters,
+                                    checkedLeadingIcon = {
+                                        Icon(
+                                            Icons.Filled.Check,
+                                            modifier = Modifier.size(MenuDefaults.LeadingIconSize),
+                                            contentDescription = null,
+                                        )
+                                    },
+                                    onCheckedChange = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                                        actions.onToggleFilter(filter)
+                                    },
+                                    shapes = MenuDefaults.itemShape(index = index, count = filters.size),
+                                )
+                            }
+                        }
+                    }
                 },
                 scrollBehavior = scrollBehavior,
-                compactCoui = true,
-                isContentScrolled = { listState.canScrollBackward },
-                searchContent = { topPadding, bottomPadding, _ ->
+                searchContent = { bottomPadding, _ ->
                     val latestVisibleEntries = rememberUpdatedState(state.visibleEntries)
                     ScrollToTopOnChange(
                         searchListState,
@@ -169,16 +172,14 @@ fun SulogScreenMaterial(
                     ) { latestVisibleEntries.value }
                     LazyColumn(
                         state = searchListState,
-                        modifier = Modifier.fillMaxSize().then(
-                            scrollBehavior?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier
-                        ),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .nestedScroll(scrollBehavior.nestedScrollConnection),
                         contentPadding = PaddingValues(
                             start = 16.dp,
                             end = 16.dp,
-                            top = topPadding,
                             bottom = 16.dp + bottomPadding,
                         ),
-                        overscrollEffect = rememberManagerOverscrollEffect(),
                     ) {
                         sulogEntriesSection(
                             entries = state.visibleEntries,
@@ -191,11 +192,10 @@ fun SulogScreenMaterial(
         },
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
     ) { innerPadding ->
-        val listTopPadding = if (useCoui) innerPadding.calculateTopPadding() + CompactSearchListSpacing else 0.dp
         PullToRefreshBox(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(if (useCoui) innerPadding.withoutTopPadding() else innerPadding),
+                .padding(innerPadding),
             isRefreshing = state.isLoading || state.isRefreshing,
             onRefresh = {
                 haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
@@ -204,7 +204,7 @@ fun SulogScreenMaterial(
             state = pullToRefreshState,
             indicator = {
                 PullToRefreshDefaults.LoadingIndicator(
-                    modifier = Modifier.align(Alignment.TopCenter).padding(top = listTopPadding),
+                    modifier = Modifier.align(Alignment.TopCenter),
                     isRefreshing = state.isLoading || state.isRefreshing,
                     state = pullToRefreshState,
                 )
@@ -220,14 +220,8 @@ fun SulogScreenMaterial(
                 state = listState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(scrollBehavior?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier),
-                contentPadding = PaddingValues(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = listTopPadding,
-                    bottom = 8.dp,
-                ),
-                overscrollEffect = rememberManagerOverscrollEffect(),
+                    .nestedScroll(scrollBehavior.nestedScrollConnection),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 8.dp),
             ) {
                 item {
                     SulogStatusSection(state, actions)
@@ -430,56 +424,27 @@ private fun WarningCard(
 
 @Composable
 private fun SulogDetailDialog(
-    entry: SulogEntry?,
+    entry: SulogEntry,
     onDismiss: () -> Unit,
 ) {
-    val coui = LocalUiStyle.current == UiStyle.Coui
-    if (!coui && entry == null) return
-
-    var lastEntry by remember { mutableStateOf(entry) }
-    val displayEntry = entry ?: lastEntry ?: return
-    SideEffect { if (entry != null) lastEntry = entry }
-
-    val title = sulogEntryTitle(displayEntry)
-    val confirmText = stringResource(android.R.string.ok)
-    val content: @Composable () -> Unit = {
-        SelectionContainer {
-            Text(
-                text = sulogEntryDetailText(displayEntry),
-                fontFamily = FontFamily.Monospace,
-            )
-        }
-    }
-    if (coui) {
-        val backdrop = rememberCouiWindowBackdrop()
-        CouiDialog(
-            visible = entry != null,
-            onDismissRequest = { if (entry != null) onDismiss() },
-            title = title,
-            confirmAction = CouiDialogAction(confirmText, onDismiss, enabled = entry != null),
-            backdrop = backdrop,
-            material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
-                CouiDialogDefaults.material(CouiTheme.isDark)
-            } else null,
-        ) {
-            Column(Modifier.padding(horizontal = CouiDialogDefaults.contentPadding)) { content() }
-        }
-        return
-    }
-
-    ExpressiveDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = { Text(sulogEntryTitle(entry)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState())
             ) {
-                content()
+                SelectionContainer {
+                    Text(
+                        text = sulogEntryDetailText(entry),
+                        fontFamily = FontFamily.Monospace,
+                    )
+                }
             }
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(confirmText)
+                Text(stringResource(android.R.string.ok))
             }
         },
     )

@@ -1,4 +1,4 @@
-package me.weishu.kernelsu.ui.component.material
+package me.weishu.kernelsu.ui.component.coui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,12 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ProvideTextStyle
-import androidx.compose.material3.LargeFlexibleTopAppBar
-import androidx.compose.material3.TopAppBar as MaterialTopAppBar
-import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -40,8 +35,6 @@ import com.itos.coui.topappbar.CouiTopAppBarScrollBehavior
 import com.itos.coui.topappbar.LargeTopAppBar
 import com.itos.coui.topappbar.TopAppBar as CouiTopAppBar
 import com.itos.coui.topappbar.TopAppBarSurface
-import me.weishu.kernelsu.ui.LocalUiStyle
-import me.weishu.kernelsu.ui.UiStyle
 
 internal val CompactSearchListSpacing = CouiPageDefaults.groupSpacing / 2
 // The COUI large title's blur extends below the measured top bar.
@@ -87,14 +80,11 @@ internal fun ManagerCouiCompactHeader(
 }
 
 class ManagerTopBarScrollBehavior internal constructor(
-    internal val material: TopAppBarScrollBehavior?,
-    internal val coui: CouiTopAppBarScrollBehavior?,
+    internal val coui: CouiTopAppBarScrollBehavior,
     internal val sharedSearchSurface: Boolean = false,
     private val offsetScale: Float = 1f,
 ) {
-    val nestedScrollConnection: NestedScrollConnection = if (coui == null) {
-        requireNotNull(material).nestedScrollConnection
-    } else if (sharedSearchSurface) {
+    val nestedScrollConnection: NestedScrollConnection = if (sharedSearchSurface) {
         // The standalone COUI state travels the search title's full height. Map it
         // to the manager's shorter title travel while keeping COUI's spring and snap.
         val connection = coui.nestedScrollConnection
@@ -113,7 +103,7 @@ class ManagerTopBarScrollBehavior internal constructor(
     }
 
     internal fun contentPadding(padding: PaddingValues, density: Density): PaddingValues {
-        val state = coui?.state ?: return padding
+        val state = coui.state
         if (!sharedSearchSurface) {
             val adjusted = state.contentPadding(padding, density)
             return object : PaddingValues by adjusted {
@@ -130,18 +120,14 @@ class ManagerTopBarScrollBehavior internal constructor(
 
 @Composable
 fun rememberManagerTopBarScrollBehavior(sharedSearchSurface: Boolean = false): ManagerTopBarScrollBehavior {
-    if (LocalUiStyle.current == UiStyle.Coui) {
-        val behavior = CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-        val scale = with(LocalDensity.current) {
-            (CouiTopAppBarDefaults.expandedHeight.roundToPx() - CouiTopAppBarDefaults.collapsedHeight.roundToPx()) /
-                CouiCollapsingAppBarDefaults.titleHeight.roundToPx().toFloat()
-        }
-        return remember(behavior, sharedSearchSurface, scale) {
-            ManagerTopBarScrollBehavior(null, behavior, sharedSearchSurface, scale)
-        }
+    val behavior = CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scale = with(LocalDensity.current) {
+        (CouiTopAppBarDefaults.expandedHeight.roundToPx() - CouiTopAppBarDefaults.collapsedHeight.roundToPx()) /
+            CouiCollapsingAppBarDefaults.titleHeight.roundToPx().toFloat()
     }
-    val behavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
-    return remember(behavior) { ManagerTopBarScrollBehavior(material = behavior, coui = null) }
+    return remember(behavior, sharedSearchSurface, scale) {
+        ManagerTopBarScrollBehavior(behavior, sharedSearchSurface, scale)
+    }
 }
 
 @Composable
@@ -151,31 +137,18 @@ fun ManagerLargeTopAppBar(
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
-    colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
     scrollBehavior: ManagerTopBarScrollBehavior? = null,
 ) {
-    val backdrop = LocalManagerCouiBodyBackdrop.current
-    if (LocalUiStyle.current == UiStyle.Coui && backdrop != null) {
-        CompositionLocalProvider(LocalManagerCouiToolbar provides true) {
-            LargeTopAppBar(
-                modifier = modifier,
-                title = title,
-                navigationIcon = navigationIcon,
-                actions = actions,
-                windowInsets = windowInsets,
-                backdrop = backdrop,
-                scrollBehavior = scrollBehavior?.coui,
-            )
-        }
-    } else {
-        LargeFlexibleTopAppBar(
+    val backdrop = checkNotNull(LocalManagerCouiBodyBackdrop.current)
+    CompositionLocalProvider(LocalManagerCouiToolbar provides true) {
+        LargeTopAppBar(
             modifier = modifier,
             title = title,
             navigationIcon = navigationIcon,
             actions = actions,
             windowInsets = windowInsets,
-            colors = colors,
-            scrollBehavior = scrollBehavior?.material,
+            backdrop = backdrop,
+            scrollBehavior = scrollBehavior?.coui,
         )
     }
 }
@@ -187,28 +160,16 @@ fun ManagerTopAppBar(
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
-    colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
 ) {
-    val backdrop = LocalManagerCouiBodyBackdrop.current
-    if (LocalUiStyle.current == UiStyle.Coui && backdrop != null) {
-        CompositionLocalProvider(LocalManagerCouiToolbar provides true) {
-            CouiTopAppBar(
-                modifier = modifier,
-                title = title,
-                navigationIcon = navigationIcon,
-                actions = actions,
-                windowInsets = windowInsets,
-                backdrop = backdrop,
-            )
-        }
-    } else {
-        MaterialTopAppBar(
+    val backdrop = checkNotNull(LocalManagerCouiBodyBackdrop.current)
+    CompositionLocalProvider(LocalManagerCouiToolbar provides true) {
+        CouiTopAppBar(
             modifier = modifier,
             title = title,
             navigationIcon = navigationIcon,
             actions = actions,
             windowInsets = windowInsets,
-            colors = colors,
+            backdrop = backdrop,
         )
     }
 }

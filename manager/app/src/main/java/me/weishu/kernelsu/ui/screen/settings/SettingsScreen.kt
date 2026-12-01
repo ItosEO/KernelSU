@@ -1,7 +1,6 @@
 package me.weishu.kernelsu.ui.screen.settings
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -14,8 +13,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import me.weishu.kernelsu.ui.LocalUiMode
 import me.weishu.kernelsu.ui.UiMode
-import me.weishu.kernelsu.ui.UiStyle
-import me.weishu.kernelsu.ui.component.material.LocalCouiListIconScale
 import me.weishu.kernelsu.ui.navigation3.Navigator
 import me.weishu.kernelsu.ui.navigation3.Route
 import me.weishu.kernelsu.ui.viewmodel.SettingsViewModel
@@ -49,8 +46,8 @@ fun SettingPager(
         onSetCheckUpdate = viewModel::setCheckUpdate,
         onSetCheckModuleUpdate = viewModel::setCheckModuleUpdate,
         onOpenTheme = { navigator.push(Route.ColorPalette) },
-        onSetUiStyleIndex = { index ->
-            viewModel.setUiStyle(UiStyle.entries[index])
+        onSetUiModeIndex = { index ->
+            viewModel.setUiMode(UiMode.entries[index])
         },
         onOpenProfileTemplate = { navigator.push(Route.AppProfileTemplate) },
         onSetSuCompatMode = viewModel::setSuCompatMode,
@@ -68,8 +65,7 @@ fun SettingPager(
 
     when (LocalUiMode.current) {
         UiMode.Miuix -> SettingPagerMiuix(uiState, actions, bottomInnerPadding)
-        UiMode.Material -> CompositionLocalProvider(LocalCouiListIconScale provides 0.95f) {
-            SettingPagerMaterial(uiState, actions, bottomInnerPadding)
-        }
+        UiMode.Material -> SettingPagerMaterial(uiState, actions, bottomInnerPadding)
+        UiMode.Coui -> SettingPagerCoui(uiState, actions, bottomInnerPadding)
     }
 }

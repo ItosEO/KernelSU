@@ -1,0 +1,350 @@
+package me.weishu.kernelsu.ui.screen.settings
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Rule
+import androidx.compose.material.icons.filled.Adb
+import androidx.compose.material.icons.filled.DeveloperMode
+import androidx.compose.material.icons.filled.DisplaySettings
+import androidx.compose.material.icons.filled.LayersClear
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material3.Icon
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.itos.coui.layout.CouiPageDefaults
+import me.weishu.kernelsu.R
+import me.weishu.kernelsu.ui.UiMode
+import me.weishu.kernelsu.ui.component.KsuIsValid
+import me.weishu.kernelsu.ui.component.coui.LocalCouiListIconScale
+import me.weishu.kernelsu.ui.component.coui.ManagerPageScaffold
+import me.weishu.kernelsu.ui.component.coui.ManagerNextIcon
+import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
+import me.weishu.kernelsu.ui.component.coui.SegmentedDropdownItem
+import me.weishu.kernelsu.ui.component.coui.SegmentedListItem
+import me.weishu.kernelsu.ui.component.coui.SegmentedSwitchItem
+import me.weishu.kernelsu.ui.component.coui.SendLogListItem
+import me.weishu.kernelsu.ui.component.material.SnackBarHost
+import me.weishu.kernelsu.ui.component.uninstalldialog.UninstallDialog
+
+private val settingsDividerStartIndent =
+    CouiPageDefaults.rowPadding + CouiPageDefaults.iconSize + CouiPageDefaults.iconSpacing
+
+@Composable
+private fun settingsIcon(drawable: Int): ImageVector = ImageVector.vectorResource(drawable)
+
+/**
+ * @author weishu
+ * @date 2023/1/1.
+ */
+@Composable
+fun SettingPagerCoui(
+    uiState: SettingsUiState,
+    actions: SettingsScreenActions,
+    bottomInnerPadding: Dp,
+) = CompositionLocalProvider(LocalCouiListIconScale provides 0.95f) {
+    val snackBarHost = remember { SnackbarHostState() }
+    val showUninstallDialog = rememberSaveable { mutableStateOf(false) }
+
+    UninstallDialog(
+        show = showUninstallDialog.value,
+        onDismissRequest = { showUninstallDialog.value = false }
+    )
+
+    ManagerPageScaffold(
+        title = stringResource(R.string.settings),
+        snackbarHost = { SnackBarHost(hostState = snackBarHost, modifier = Modifier.padding(bottom = bottomInnerPadding)) },
+    ) { contentModifier ->
+        Column(modifier = contentModifier) {
+            KsuIsValid {
+                SegmentedColumn(
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
+                    couiDividerStartIndent = settingsDividerStartIndent,
+                    content = listOf(
+                        {
+                            SegmentedSwitchItem(
+                                icon = settingsIcon(R.drawable.manager_coui_check_update),
+                                title = stringResource(id = R.string.settings_check_update),
+                                summary = stringResource(id = R.string.settings_check_update_summary),
+                                checked = uiState.checkUpdate,
+                                onCheckedChange = actions.onSetCheckUpdate
+                            )
+                        },
+                        {
+                            SegmentedSwitchItem(
+                                icon = settingsIcon(R.drawable.manager_coui_check_module_update),
+                                title = stringResource(id = R.string.settings_module_check_update),
+                                summary = stringResource(id = R.string.settings_check_update_summary),
+                                checked = uiState.checkModuleUpdate,
+                                onCheckedChange = actions.onSetCheckModuleUpdate
+                            )
+                        }
+                    )
+                )
+            }
+
+            SegmentedColumn(
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
+                couiDividerStartIndent = settingsDividerStartIndent,
+                content = buildList {
+                    add {
+                        SegmentedDropdownItem(
+                            icon = Icons.Filled.DisplaySettings,
+                            title = stringResource(id = R.string.settings_ui_mode),
+                            summary = stringResource(id = R.string.settings_ui_mode_summary),
+                            items = UiMode.entries.map { it.label },
+                            selectedIndex = uiState.uiMode.ordinal,
+                            onItemSelected = actions.onSetUiModeIndex
+                        )
+                    }
+                    add {
+                        SegmentedListItem(
+                            onClick = actions.onOpenTheme,
+                            headlineContent = { Text(stringResource(id = R.string.settings_theme)) },
+                            supportingContent = { Text(stringResource(id = R.string.settings_theme_summary)) },
+                            leadingContent = { Icon(Icons.Filled.Palette, stringResource(id = R.string.settings_theme)) },
+                            trailingContent = {
+                                ManagerNextIcon()
+                            }
+                        )
+                    }
+                }
+            )
+
+            val profileTemplate = stringResource(id = R.string.settings_profile_template)
+            KsuIsValid {
+                SegmentedColumn(
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
+                    content = listOf {
+                        SegmentedListItem(
+                            onClick = actions.onOpenProfileTemplate,
+                            headlineContent = { Text(profileTemplate) },
+                            supportingContent = { Text(stringResource(id = R.string.settings_profile_template_summary)) },
+                            leadingContent = {
+                                Icon(settingsIcon(R.drawable.manager_coui_settings_template), profileTemplate)
+                            },
+                            trailingContent = {
+                                ManagerNextIcon()
+                            }
+                        )
+                    }
+                )
+            }
+
+            KsuIsValid {
+                val suCompatModeItems = listOf(
+                    stringResource(id = R.string.settings_mode_enable_by_default),
+                    stringResource(id = R.string.settings_mode_disable_until_reboot),
+                    stringResource(id = R.string.settings_mode_disable_always),
+                )
+
+                SegmentedColumn(
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
+                    couiDividerStartIndent = settingsDividerStartIndent,
+                    content = listOf(
+                        {
+                            val suSummary = when (uiState.suCompatStatus) {
+                                "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
+                                "managed" -> stringResource(id = R.string.feature_status_managed_summary)
+                                "forced" -> stringResource(id = R.string.feature_status_forced_summary)
+                                else -> stringResource(id = R.string.settings_sucompat_summary)
+                            }
+                            SegmentedDropdownItem(
+                                icon = settingsIcon(R.drawable.manager_coui_settings_sucompat),
+                                title = stringResource(id = R.string.settings_sucompat),
+                                summary = suSummary,
+                                items = suCompatModeItems,
+                                enabled = uiState.suCompatStatus == "supported",
+                                selectedIndex = uiState.suCompatMode,
+                                onItemSelected = actions.onSetSuCompatMode
+                            )
+                        },
+                        {
+                            val umountSummary = when (uiState.kernelUmountStatus) {
+                                "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
+                                "managed" -> stringResource(id = R.string.feature_status_managed_summary)
+                                "forced" -> stringResource(id = R.string.feature_status_forced_summary)
+                                else -> stringResource(id = R.string.settings_kernel_umount_summary)
+                            }
+                            SegmentedSwitchItem(
+                                icon = Icons.Filled.LayersClear,
+                                title = stringResource(id = R.string.settings_kernel_umount),
+                                summary = umountSummary,
+                                enabled = uiState.kernelUmountStatus == "supported",
+                                checked = uiState.isKernelUmountEnabled,
+                                onCheckedChange = actions.onSetKernelUmountEnabled
+                            )
+                        },
+                        {
+                            val selinuxHideSummary = when (uiState.selinuxHideStatus) {
+                                "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
+                                "managed" -> stringResource(id = R.string.feature_status_managed_summary)
+                                "forced" -> stringResource(id = R.string.feature_status_forced_summary)
+                                else -> stringResource(id = R.string.settings_selinux_hide_summary)
+                            }
+                            SegmentedSwitchItem(
+                                icon = settingsIcon(R.drawable.manager_coui_selinux_hide),
+                                title = stringResource(id = R.string.settings_selinux_hide),
+                                summary = selinuxHideSummary,
+                                enabled = uiState.selinuxHideStatus == "supported",
+                                checked = uiState.isSelinuxHideEnabled,
+                                onCheckedChange = actions.onSetSelinuxHideEnabled
+                            )
+                        },
+                        {
+                            val sulogSummary = when (uiState.sulogStatus) {
+                                "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
+                                "managed" -> stringResource(id = R.string.feature_status_managed_summary)
+                                "forced" -> stringResource(id = R.string.feature_status_forced_summary)
+                                else -> stringResource(id = R.string.settings_sulog_summary)
+                            }
+                            SegmentedSwitchItem(
+                                icon = settingsIcon(R.drawable.manager_coui_settings_sulog),
+                                title = stringResource(id = R.string.settings_sulog),
+                                summary = sulogSummary,
+                                enabled = uiState.sulogStatus == "supported",
+                                checked = uiState.isSulogEnabled,
+                                onCheckedChange = actions.onSetSulogEnabled
+                            )
+                        },
+                        {
+                            val adbRootSummary = when (uiState.adbRootStatus) {
+                                "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
+                                "managed" -> stringResource(id = R.string.feature_status_managed_summary)
+                                "forced" -> stringResource(id = R.string.feature_status_forced_summary)
+                                else -> stringResource(id = R.string.settings_adb_root_summary)
+                            }
+                            SegmentedSwitchItem(
+                                icon = Icons.Filled.Adb,
+                                title = stringResource(id = R.string.settings_adb_root),
+                                summary = adbRootSummary,
+                                enabled = uiState.adbRootStatus == "supported",
+                                checked = uiState.isAdbRootEnabled,
+                                onCheckedChange = actions.onSetAdbRootEnabled
+                            )
+                        },
+                        {
+                            val shellSuAdbOnlySummary = when (uiState.shellSuAdbOnlyStatus) {
+                                "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
+                                "managed" -> stringResource(id = R.string.feature_status_managed_summary)
+                                "forced" -> stringResource(id = R.string.feature_status_forced_summary)
+                                else -> stringResource(id = R.string.settings_shell_su_adb_only_summary)
+                            }
+                            SegmentedSwitchItem(
+                                icon = settingsIcon(R.drawable.manager_coui_settings_shell_adb_only),
+                                title = stringResource(id = R.string.settings_shell_su_adb_only),
+                                summary = shellSuAdbOnlySummary,
+                                enabled = uiState.shellSuAdbOnlyStatus == "supported",
+                                checked = uiState.isShellSuAdbOnlyEnabled,
+                                onCheckedChange = actions.onSetShellSuAdbOnlyEnabled
+                            )
+                        },
+                        {
+                            SegmentedSwitchItem(
+                                icon = Icons.Filled.RestartAlt,
+                                title = stringResource(id = R.string.settings_soft_reboot),
+                                summary = stringResource(id = R.string.settings_soft_reboot_summary),
+                                enabled = !uiState.isLateLoadMode,
+                                checked = uiState.isLateLoadMode || uiState.useSoftReboot,
+                                onCheckedChange = actions.onSetUseSoftReboot
+                            )
+                        },
+                    )
+                )
+
+                SegmentedColumn(
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
+                    couiDividerStartIndent = settingsDividerStartIndent,
+                    content = listOf(
+                        {
+                            SegmentedSwitchItem(
+                                icon = Icons.AutoMirrored.Filled.Rule,
+                                title = stringResource(id = R.string.settings_umount_modules_default),
+                                summary = stringResource(id = R.string.settings_umount_modules_default_summary),
+                                checked = uiState.isDefaultUmountModules,
+                                onCheckedChange = actions.onSetDefaultUmountModules
+                            )
+                        },
+                        {
+                            SegmentedSwitchItem(
+                                icon = Icons.Filled.DeveloperMode,
+                                title = stringResource(id = R.string.enable_web_debugging),
+                                summary = stringResource(id = R.string.enable_web_debugging_summary),
+                                checked = uiState.enableWebDebugging,
+                                onCheckedChange = actions.onSetEnableWebDebugging
+                            )
+                        },
+                        {
+                            SegmentedSwitchItem(
+                                icon = settingsIcon(R.drawable.manager_coui_settings_auto_jailbreak),
+                                title = stringResource(id = R.string.settings_auto_jailbreak),
+                                summary = stringResource(id = R.string.settings_auto_jailbreak_summary),
+                                enabled = uiState.isLateLoadMode,
+                                checked = uiState.autoJailbreak,
+                                onCheckedChange = actions.onSetAutoJailbreak
+                            )
+                        }
+                    )
+                )
+            }
+
+            if (uiState.isLkmMode) {
+                SegmentedColumn(
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
+                    content = listOf(
+                        {
+                            val uninstall = stringResource(id = R.string.settings_uninstall)
+                            SegmentedListItem(
+                                onClick = { showUninstallDialog.value = true },
+                                enabled = !uiState.isLateLoadMode,
+                                headlineContent = { Text(uninstall) },
+                                leadingContent = {
+                                    Icon(settingsIcon(R.drawable.manager_coui_settings_uninstall), uninstall)
+                                },
+                            )
+                        }
+                    )
+                )
+            }
+
+            SegmentedColumn(
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
+                couiDividerStartIndent = settingsDividerStartIndent,
+                content = listOf(
+                    { SendLogListItem(snackBarHost) },
+                    {
+                        SegmentedListItem(
+                            onClick = actions.onOpenAbout,
+                            headlineContent = { Text(stringResource(id = R.string.about)) },
+                            leadingContent = {
+                                Icon(
+                                    settingsIcon(R.drawable.manager_coui_settings_about),
+                                    stringResource(id = R.string.about)
+                                )
+                            },
+                        )
+                    }
+                )
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(bottomInnerPadding))
+        }
+    }
+}

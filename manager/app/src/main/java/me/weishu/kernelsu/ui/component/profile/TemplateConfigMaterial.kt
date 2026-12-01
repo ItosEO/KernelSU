@@ -49,11 +49,11 @@ fun TemplateConfigMaterial(
         templateOptions.find { it.id == template } ?: templateOptions.firstOrNull()
     }
 
-    if (selectedTemplate != null) {
+    if (showDialog.value && !noTemplates) {
         SingleSelectDialog(
             title = stringResource(R.string.profile_template),
             items = templateOptions,
-            selectedItem = selectedTemplate,
+            selectedItem = selectedTemplate ?: templateOptions.first(),
             itemTitle = { it.name },
             onConfirm = { selected ->
                 val tid = selected.id
@@ -74,8 +74,7 @@ fun TemplateConfigMaterial(
                 }
                 showDialog.value = false
             },
-            onDismiss = { showDialog.value = false },
-            visible = showDialog.value,
+            onDismiss = { showDialog.value = false }
         )
     }
 

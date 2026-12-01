@@ -10,7 +10,6 @@ import me.weishu.kernelsu.data.repository.SettingsRepository
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.ui.LocalUiMode
 import me.weishu.kernelsu.ui.UiMode
-import me.weishu.kernelsu.ui.UiStyle
 
 enum class ColorMode(val value: Int) {
     SYSTEM(0),
@@ -68,7 +67,7 @@ fun ColorSpec.SpecVersion.effectiveFor(style: PaletteStyle): ColorSpec.SpecVersi
 
 object ThemeController {
     fun getAppSettings(repo: SettingsRepository = SettingsRepositoryImpl()): AppSettings {
-        val uiMode = UiStyle.fromValue(repo.uiMode).mode
+        val uiMode = UiMode.fromValue(repo.uiMode)
         var colorModeValue = repo.themeMode
 
         if (uiMode == UiMode.Miuix) {
@@ -118,6 +117,11 @@ fun KernelSUTheme(
         UiMode.Material -> MaterialKernelSUTheme(
             appSettings = appSettings,
             content = content
+        )
+
+        UiMode.Coui -> CouiKernelSUTheme(
+            appSettings = appSettings,
+            content = content,
         )
     }
 }

@@ -53,10 +53,10 @@ fun FlashScreen(flashIt: FlashIt, onBackEnabledChange: (Boolean) -> Unit) {
 
     fun showMessage(message: String) {
         scope.launch {
-            if (uiMode == UiMode.Material) {
-                snackbarHost.showSnackbar(message)
-            } else {
+            if (uiMode == UiMode.Miuix) {
                 Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            } else {
+                snackbarHost.showSnackbar(message)
             }
         }
     }
@@ -98,5 +98,6 @@ fun FlashScreen(flashIt: FlashIt, onBackEnabledChange: (Boolean) -> Unit) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> FlashScreenMiuix(state, actions)
         UiMode.Material -> FlashScreenMaterial(state, actions, snackbarHost)
+        UiMode.Coui -> FlashScreenCoui(state, actions, snackbarHost)
     }
 }

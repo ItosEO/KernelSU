@@ -43,7 +43,7 @@ fun MarkdownContent(
         label = "MarkdownContentPlaceholderAlpha",
     )
     val containerColor = when (uiMode) {
-        UiMode.Material -> MaterialTheme.colorScheme.surfaceContainerHigh
+        UiMode.Material, UiMode.Coui -> MaterialTheme.colorScheme.surfaceContainerHigh
         UiMode.Miuix -> null
     }
     Box(
@@ -73,7 +73,7 @@ fun MarkdownContent(
                 contentAlignment = Alignment.Center,
             ) {
                 when (LocalUiMode.current) {
-                    UiMode.Material -> LoadingIndicator()
+                    UiMode.Material, UiMode.Coui -> LoadingIndicator()
                     UiMode.Miuix -> InfiniteProgressIndicator()
                 }
             }

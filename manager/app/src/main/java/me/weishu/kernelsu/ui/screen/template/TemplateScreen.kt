@@ -60,10 +60,10 @@ fun AppProfileTemplateScreen() {
 
     fun showMessage(message: String) {
         scope.launch {
-            if (uiMode == UiMode.Material) {
-                snackBarHost.showSnackbar(message)
-            } else {
+            if (uiMode == UiMode.Miuix) {
                 miuixSnackbarHost.showSnackbar(message)
+            } else {
+                snackBarHost.showSnackbar(message)
             }
         }
     }
@@ -115,7 +115,7 @@ fun AppProfileTemplateScreen() {
                     requestKey,
                 )
 
-                UiMode.Material -> navigator.push(
+                UiMode.Material, UiMode.Coui -> navigator.push(
                     Route.TemplateEditor(TemplateViewModel.TemplateInfo(), false)
                 )
             }
@@ -127,7 +127,7 @@ fun AppProfileTemplateScreen() {
                     requestKey,
                 )
 
-                UiMode.Material -> navigator.push(
+                UiMode.Material, UiMode.Coui -> navigator.push(
                     Route.TemplateEditor(template, !template.local)
                 )
             }
@@ -142,6 +142,12 @@ fun AppProfileTemplateScreen() {
         )
 
         UiMode.Material -> AppProfileTemplateScreenMaterial(
+            state = uiState,
+            actions = actions,
+            snackBarHost = snackBarHost,
+        )
+
+        UiMode.Coui -> AppProfileTemplateScreenCoui(
             state = uiState,
             actions = actions,
             snackBarHost = snackBarHost,

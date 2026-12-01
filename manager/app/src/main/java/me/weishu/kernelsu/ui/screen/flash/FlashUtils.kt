@@ -10,9 +10,6 @@ import androidx.compose.material.icons.rounded.Adb
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.RemoveModerator
 import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,11 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import com.itos.coui.dialog.CouiDialogAction
-import com.itos.coui.dialog.CouiDialogDefaults
-import com.itos.coui.dialog.Dialog as CouiDialog
-import com.itos.coui.menu.rememberCouiWindowBackdrop
-import com.itos.coui.theme.CouiTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -33,9 +25,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.LocalUiStyle
-import me.weishu.kernelsu.ui.UiStyle
-import me.weishu.kernelsu.ui.component.material.ExpressiveDialog
+import me.weishu.kernelsu.ui.LocalUiMode
+import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.util.FlashResult
 import me.weishu.kernelsu.ui.util.LkmSelection
 import me.weishu.kernelsu.ui.util.downloadBoot
@@ -257,43 +248,25 @@ fun JailbreakFlashWarningDialog(
         stringResource(R.string.install_next)
     }
     val cancelText = stringResource(android.R.string.cancel)
-    if (LocalUiStyle.current == UiStyle.Coui) {
-        val backdrop = rememberCouiWindowBackdrop()
-        CouiDialog(
-            onDismissRequest = onDismiss,
+    if (LocalUiMode.current == UiMode.Coui) {
+        JailbreakFlashWarningDialogCoui(
             title = title,
             message = message,
-            confirmAction = CouiDialogAction(confirmText, onConfirm, enabled = countdown == 0),
-            dismissAction = CouiDialogAction(cancelText, onDismiss),
-            backdrop = backdrop,
-            material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
-                CouiDialogDefaults.material(CouiTheme.isDark)
-            } else null,
+            confirmText = confirmText,
+            cancelText = cancelText,
+            confirmEnabled = countdown == 0,
+            onConfirm = onConfirm,
+            onDismiss = onDismiss,
         )
-        return
+    } else {
+        JailbreakFlashWarningDialogMaterial(
+            title = title,
+            message = message,
+            confirmText = confirmText,
+            cancelText = cancelText,
+            confirmEnabled = countdown == 0,
+            onConfirm = onConfirm,
+            onDismiss = onDismiss,
+        )
     }
-
-    ExpressiveDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Text(
-                message,
-                style = MaterialTheme.typography.bodyMedium
-            )
-        },
-        confirmButton = {
-            TextButton(
-                onClick = onConfirm,
-                enabled = countdown == 0
-            ) {
-                Text(confirmText)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(cancelText)
-            }
-        }
-    )
 }

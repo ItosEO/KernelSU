@@ -1,4 +1,4 @@
-package me.weishu.kernelsu.ui.component.material
+package me.weishu.kernelsu.ui.component.coui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable

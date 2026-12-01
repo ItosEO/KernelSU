@@ -112,10 +112,10 @@ fun InstallScreen() {
 
     fun showMessage(message: String) {
         scope.launch {
-            if (uiMode == UiMode.Material) {
-                snackbarHost.showSnackbar(message)
-            } else {
+            if (uiMode == UiMode.Miuix) {
                 miuixSnackbarHost.showSnackbar(message)
+            } else {
+                snackbarHost.showSnackbar(message)
             }
         }
     }
@@ -291,5 +291,6 @@ fun InstallScreen() {
     when (LocalUiMode.current) {
         UiMode.Miuix -> InstallScreenMiuix(state, actions, miuixSnackbarHost)
         UiMode.Material -> InstallScreenMaterial(state, actions, snackbarHost)
+        UiMode.Coui -> InstallScreenCoui(state, actions, snackbarHost)
     }
 }

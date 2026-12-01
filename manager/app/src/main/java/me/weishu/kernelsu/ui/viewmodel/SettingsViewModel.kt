@@ -17,7 +17,6 @@ import me.weishu.kernelsu.data.repository.SettingsRepository
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.ui.UiMode
-import me.weishu.kernelsu.ui.UiStyle
 import me.weishu.kernelsu.ui.screen.settings.SettingsUiState
 import me.weishu.kernelsu.ui.theme.ColorMode
 
@@ -90,14 +89,14 @@ class SettingsViewModel(
                 repo.getShellSuAdbOnlyPersistValue() == 1L
             }
             val isDefaultUmountModules = repo.isDefaultUmountModules()
-            val uiStyle = UiStyle.fromValue(repo.uiMode)
+            val uiMode = UiMode.fromValue(repo.uiMode)
             val autoJailbreak = repo.autoJailbreak
             val useSoftReboot = repo.useSoftReboot
             val isLateLoadMode = Natives.isLateLoadMode
 
             _uiState.update {
                 it.copy(
-                    uiStyle = uiStyle,
+                    uiMode = uiMode,
                     checkUpdate = checkUpdate,
                     checkModuleUpdate = checkModuleUpdate,
                     themeMode = themeMode,
@@ -144,12 +143,12 @@ class SettingsViewModel(
         _uiState.update { it.copy(checkUpdate = enabled) }
     }
 
-    fun setUiStyle(style: UiStyle) {
-        val oldMode = UiStyle.fromValue(repo.uiMode).mode
+    fun setUiMode(mode: UiMode) {
+        val oldMode = UiMode.fromValue(repo.uiMode)
         val currentThemeMode = repo.themeMode
 
-        val newThemeMode = when (oldMode) {
-            UiMode.Material if style.mode == UiMode.Miuix -> {
+        val newThemeMode = when {
+            oldMode != UiMode.Miuix && mode == UiMode.Miuix -> {
                 val colorMode = ColorMode.fromValue(currentThemeMode)
                 val baseMode = if (colorMode == ColorMode.DARK_AMOLED) 2 else currentThemeMode
                 if (repo.miuixMonet && !colorMode.isMonet) {
@@ -159,7 +158,7 @@ class SettingsViewModel(
                 } else baseMode
             }
 
-            UiMode.Miuix if style.mode == UiMode.Material -> {
+            oldMode == UiMode.Miuix && mode != UiMode.Miuix -> {
                 val colorMode = ColorMode.fromValue(currentThemeMode)
                 if (colorMode.isMonet) {
                     colorMode.toNonMonetMode()
@@ -169,9 +168,9 @@ class SettingsViewModel(
             else -> currentThemeMode
         }
 
-        repo.uiMode = style.value
+        repo.uiMode = mode.value
         repo.themeMode = newThemeMode
-        _uiState.update { it.copy(uiStyle = style, themeMode = newThemeMode) }
+        _uiState.update { it.copy(uiMode = mode, themeMode = newThemeMode) }
     }
 
     fun setCheckModuleUpdate(enabled: Boolean) {
@@ -180,7 +179,7 @@ class SettingsViewModel(
     }
 
     fun setThemeMode(mode: Int) {
-        val currentUiMode = UiStyle.fromValue(repo.uiMode).mode
+        val currentUiMode = UiMode.fromValue(repo.uiMode)
         val effectiveMode = if (currentUiMode == UiMode.Miuix && _uiState.value.miuixMonet) {
             mode + 3
         } else {

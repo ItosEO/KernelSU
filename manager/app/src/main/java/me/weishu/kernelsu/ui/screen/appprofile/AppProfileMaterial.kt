@@ -20,15 +20,26 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.SelectableDropdownMenuItem
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,38 +47,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.itos.coui.menu.CouiMenuItem
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.LocalUiStyle
-import me.weishu.kernelsu.ui.UiStyle
 import me.weishu.kernelsu.ui.component.AppIconImage
-import me.weishu.kernelsu.ui.component.material.ManagerMoreIcon
-import me.weishu.kernelsu.ui.component.material.ManagerTopBarMenu
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.ExpressiveToggleButton
-import me.weishu.kernelsu.ui.component.material.ManagerLargeTopAppBar
-import me.weishu.kernelsu.ui.component.material.ManagerTopBarScrollBehavior
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.component.material.SegmentedListItem
 import me.weishu.kernelsu.ui.component.material.SegmentedSwitchItem
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
 import me.weishu.kernelsu.ui.component.material.TopBarBackButton
 import me.weishu.kernelsu.ui.component.material.expressiveTopAppBarColors
-import me.weishu.kernelsu.ui.component.material.rememberManagerTopBarScrollBehavior
-import me.weishu.kernelsu.ui.component.material.managerVerticalScroll
 import me.weishu.kernelsu.ui.component.profile.AppProfileConfig
 import me.weishu.kernelsu.ui.component.profile.RootProfileConfig
 import me.weishu.kernelsu.ui.component.profile.TemplateConfig
@@ -85,10 +85,9 @@ fun AppProfileScreenMaterial(
     actions: AppProfileActions,
     snackBarHost: SnackbarHostState,
 ) {
-    val scrollBehavior = rememberManagerTopBarScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
 
     ExpressiveScaffold(
-        topBarScrollBehavior = scrollBehavior,
         topBar = {
             TopBar(
                 onBack = actions.onBack,
@@ -107,10 +106,11 @@ fun AppProfileScreenMaterial(
     ) { paddingValues ->
         AppProfileInner(
             modifier = Modifier
+                .padding(paddingValues)
                 .fillMaxHeight()
                 .imePadding()
                 .nestedScroll(scrollBehavior.nestedScrollConnection)
-                .managerVerticalScroll(rememberScrollState(), Modifier.padding(paddingValues)),
+                .verticalScroll(rememberScrollState()),
             packageName = if (state.isUidGroup) {
                 ""
             } else {
@@ -230,11 +230,7 @@ private fun AppProfileInner(
                 }
                 if (!isSpecialApp) add {
                     SegmentedSwitchItem(
-                        icon = if (LocalUiStyle.current == UiStyle.Coui) {
-                            ImageVector.vectorResource(R.drawable.manager_coui_app_profile_superuser)
-                        } else {
-                            Icons.Filled.Security
-                        },
+                        icon = Icons.Filled.Security,
                         title = stringResource(id = R.string.superuser),
                         checked = isRootGranted,
                         onCheckedChange = { onProfileChange(profile.copy(allowSu = it)) },
@@ -338,7 +334,7 @@ private fun AppProfileInner(
 @Composable
 private fun TopBar(
     onBack: () -> Unit,
-    scrollBehavior: ManagerTopBarScrollBehavior? = null,
+    scrollBehavior: TopAppBarScrollBehavior? = null,
     isUidGroup: Boolean = false,
     showActions: Boolean = true,
     packageName: String = "",
@@ -348,7 +344,7 @@ private fun TopBar(
     onRestartApp: (String, Int) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    ManagerLargeTopAppBar(
+    LargeFlexibleTopAppBar(
         title = { Text(stringResource(R.string.profile)) },
         navigationIcon = {
             TopBarBackButton(onClick = onBack)
@@ -357,24 +353,37 @@ private fun TopBar(
             if (!isUidGroup && showActions) {
                 var showDropdown by remember { mutableStateOf(false) }
 
-                val menuItems = listOf(
-                    R.string.launch_app to onLaunchApp,
-                    R.string.force_stop_app to onForceStopApp,
-                    R.string.restart_app to onRestartApp,
-                )
-                ManagerTopBarMenu(
-                    expanded = showDropdown,
-                    onExpandedChange = { showDropdown = it },
-                    items = menuItems.map { (resId, action) ->
-                        CouiMenuItem(value = action, text = stringResource(resId))
-                    },
-                    onItemClick = { action ->
-                        haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                        showDropdown = false
-                        action(packageName, userId)
-                    },
+                IconButton(
+                    onClick = { showDropdown = true },
                 ) {
-                    ManagerMoreIcon(contentDescription = stringResource(id = R.string.settings))
+                    Icon(
+                        imageVector = Icons.Filled.MoreVert,
+                        contentDescription = stringResource(id = R.string.settings)
+                    )
+                    DropdownMenuPopup(
+                        expanded = showDropdown,
+                        onDismissRequest = { showDropdown = false }
+                    ) {
+                        val menuItems = listOf(
+                            R.string.launch_app to onLaunchApp,
+                            R.string.force_stop_app to onForceStopApp,
+                            R.string.restart_app to onRestartApp,
+                        )
+                        DropdownMenuGroup(shapes = MenuDefaults.groupShapes()) {
+                            menuItems.forEachIndexed { index, (resId, action) ->
+                                SelectableDropdownMenuItem(
+                                    selected = false,
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                                        showDropdown = false
+                                        action(packageName, userId)
+                                    },
+                                    text = { Text(stringResource(id = resId)) },
+                                    shapes = MenuDefaults.itemShape(index = index, count = menuItems.size),
+                                )
+                            }
+                        }
+                    }
                 }
             }
         },

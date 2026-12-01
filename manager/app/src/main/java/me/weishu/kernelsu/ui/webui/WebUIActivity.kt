@@ -28,9 +28,7 @@ import androidx.compose.ui.platform.LocalContext
 import me.weishu.kernelsu.data.repository.COUI_KEY_COLOR_PREF
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.ui.LocalUiMode
-import me.weishu.kernelsu.ui.LocalUiStyle
 import me.weishu.kernelsu.ui.UiMode
-import me.weishu.kernelsu.ui.UiStyle
 import me.weishu.kernelsu.ui.theme.KernelSUTheme
 import me.weishu.kernelsu.ui.theme.ThemeController
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
@@ -51,8 +49,7 @@ class WebUIActivity : ComponentActivity() {
             val settingsRepo = remember { SettingsRepositoryImpl() }
             var appSettings by remember { mutableStateOf(ThemeController.getAppSettings()) }
             var uiModeValue by remember { mutableStateOf(settingsRepo.uiMode) }
-            val uiStyle = remember(uiModeValue) { UiStyle.fromValue(uiModeValue) }
-            val uiMode = uiStyle.mode
+            val uiMode = remember(uiModeValue) { UiMode.fromValue(uiModeValue) }
 
             DisposableEffect(prefs) {
                 val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -67,7 +64,7 @@ class WebUIActivity : ComponentActivity() {
                 onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
             }
 
-            CompositionLocalProvider(LocalUiMode provides uiMode, LocalUiStyle provides uiStyle) {
+            CompositionLocalProvider(LocalUiMode provides uiMode) {
                 KernelSUTheme(appSettings = appSettings, uiMode = uiMode) {
                     MainContent(activity = this, onFinish = { finish() })
                 }
@@ -130,7 +127,7 @@ private fun LoadingContent() {
             }
         }
 
-        UiMode.Material -> {
+        UiMode.Material, UiMode.Coui -> {
             Box(
                 modifier = Modifier
                     .fillMaxSize()

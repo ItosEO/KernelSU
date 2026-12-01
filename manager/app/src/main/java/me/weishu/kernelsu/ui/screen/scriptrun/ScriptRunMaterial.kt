@@ -20,15 +20,20 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,8 +52,6 @@ import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.script.PreparedScript
 import me.weishu.kernelsu.data.script.ScriptParam
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
-import me.weishu.kernelsu.ui.component.material.ManagerLargeTopAppBar
-import me.weishu.kernelsu.ui.component.material.ManagerTopBarScrollBehavior
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.component.material.SegmentedDropdownItem
 import me.weishu.kernelsu.ui.component.material.SegmentedItemContainer
@@ -58,8 +61,6 @@ import me.weishu.kernelsu.ui.component.material.SegmentedTextField
 import me.weishu.kernelsu.ui.component.material.TonalCard
 import me.weishu.kernelsu.ui.component.material.TopBarBackButton
 import me.weishu.kernelsu.ui.component.material.expressiveTopAppBarColors
-import me.weishu.kernelsu.ui.component.material.managerVerticalScroll
-import me.weishu.kernelsu.ui.component.material.rememberManagerTopBarScrollBehavior
 import me.weishu.kernelsu.ui.util.ShellHighlightColors
 import me.weishu.kernelsu.ui.util.rememberShellHighlight
 
@@ -68,10 +69,9 @@ internal fun ScriptRunScreenMaterial(
     state: ScriptRunUiState,
     actions: ScriptRunActions,
 ) {
-    val scrollBehavior = rememberManagerTopBarScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
 
     ExpressiveScaffold(
-        topBarScrollBehavior = scrollBehavior,
         topBar = { TopBar(onBack = actions.onBack, scrollBehavior = scrollBehavior) },
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
     ) { innerPadding ->
@@ -113,10 +113,11 @@ internal fun ScriptRunScreenMaterial(
 
             else -> Column(
                 modifier = Modifier
+                    .padding(innerPadding)
                     .fillMaxSize()
                     .imePadding()
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
-                    .managerVerticalScroll(rememberScrollState(), Modifier.padding(innerPadding)),
+                    .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(13.dp)
             ) {
                 ScriptInfo(state, prepared, actions)
@@ -300,9 +301,9 @@ private fun SourceSection(prepared: PreparedScript) {
 @Composable
 private fun TopBar(
     onBack: () -> Unit,
-    scrollBehavior: ManagerTopBarScrollBehavior,
+    scrollBehavior: TopAppBarScrollBehavior,
 ) {
-    ManagerLargeTopAppBar(
+    LargeFlexibleTopAppBar(
         title = { Text(stringResource(R.string.script_run_title)) },
         navigationIcon = { TopBarBackButton(onClick = onBack) },
         colors = expressiveTopAppBarColors(),

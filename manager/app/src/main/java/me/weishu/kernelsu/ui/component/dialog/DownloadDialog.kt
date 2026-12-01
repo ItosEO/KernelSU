@@ -12,7 +12,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,16 +21,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import com.itos.coui.dialog.CouiDialogAction
-import com.itos.coui.dialog.CouiDialogDefaults
-import com.itos.coui.dialog.Dialog as CouiDialog
-import com.itos.coui.menu.rememberCouiWindowBackdrop
-import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.LocalUiMode
-import me.weishu.kernelsu.ui.LocalUiStyle
 import me.weishu.kernelsu.ui.UiMode
-import me.weishu.kernelsu.ui.UiStyle
 import me.weishu.kernelsu.ui.component.material.ExpressiveDialog
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.TextButton
@@ -47,6 +39,7 @@ fun DownloadDialog(
     when (LocalUiMode.current) {
         UiMode.Miuix -> DownloadDialogMiuix(show, onConfirm, onDismiss)
         UiMode.Material -> DownloadDialogMaterial(show, onConfirm, onDismiss)
+        UiMode.Coui -> DownloadDialogCoui(show, onConfirm, onDismiss)
     }
 }
 
@@ -56,57 +49,33 @@ private fun DownloadDialogMaterial(
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val coui = LocalUiStyle.current == UiStyle.Coui
-    if (!coui && !show) return
+    if (!show) return
 
     var url by remember { mutableStateOf("") }
-    val valid = isValidUrl(url.trim())
-    val accept = { onConfirm(url.trim()) }
-    val title = stringResource(R.string.download_dialog_title)
-    val confirmText = stringResource(android.R.string.ok)
-    val dismissText = stringResource(android.R.string.cancel)
-    val content: @Composable () -> Unit = {
-        OutlinedTextField(
-            value = url,
-            onValueChange = { url = it },
-            placeholder = { Text(stringResource(R.string.download_dialog_msg)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-            enabled = show,
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
-    if (coui) {
-        LaunchedEffect(show) { if (show) url = "" }
-        val backdrop = rememberCouiWindowBackdrop()
-        CouiDialog(
-            visible = show,
-            onDismissRequest = { if (show) onDismiss() },
-            title = title,
-            confirmAction = CouiDialogAction(confirmText, accept, enabled = show && valid),
-            dismissAction = CouiDialogAction(dismissText, onDismiss, enabled = show),
-            backdrop = backdrop,
-            material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
-                CouiDialogDefaults.material(CouiTheme.isDark)
-            } else null,
-        ) {
-            Column(Modifier.padding(horizontal = CouiDialogDefaults.contentPadding)) { content() }
-        }
-        return
-    }
-
     ExpressiveDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = content,
+        title = { Text(stringResource(R.string.download_dialog_title)) },
+        text = {
+            OutlinedTextField(
+                value = url,
+                onValueChange = { url = it },
+                placeholder = { Text(stringResource(R.string.download_dialog_msg)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                modifier = Modifier.fillMaxWidth()
+            )
+        },
         confirmButton = {
-            TextButton(enabled = valid, onClick = accept) {
-                Text(confirmText)
+            TextButton(
+                enabled = isValidUrl(url.trim()),
+                onClick = { onConfirm(url.trim()) }
+            ) {
+                Text(stringResource(android.R.string.ok))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(dismissText)
+                Text(stringResource(android.R.string.cancel))
             }
         }
     )

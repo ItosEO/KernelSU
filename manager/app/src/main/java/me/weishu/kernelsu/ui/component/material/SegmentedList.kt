@@ -1,22 +1,15 @@
 package me.weishu.kernelsu.ui.component.material
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -65,12 +58,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -78,17 +69,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.zIndex
-import com.itos.coui.checkbox.Checkbox as CouiCheckbox
-import com.itos.coui.layout.CouiPageDefaults
-import com.itos.coui.layout.Divider as CouiDivider
-import com.itos.coui.menu.CouiMenuItem
-import com.itos.coui.menu.Menu as CouiMenu
-import com.itos.coui.menu.couiMenuAnchor
-import com.itos.coui.menu.rememberCouiMenuAnchor
-import com.itos.coui.radiobutton.RadioButton as CouiRadioButton
 import kotlinx.coroutines.launch
-import me.weishu.kernelsu.ui.LocalUiStyle
-import me.weishu.kernelsu.ui.UiStyle
 import kotlin.math.roundToInt
 
 val LocalListItemShapes = compositionLocalOf<ListItemShapes?> { null }
@@ -123,22 +104,8 @@ fun SegmentedColumn(
     title: String = "",
     visibleLen: Int = 0,
     content: List<@Composable () -> Unit>,
-    couiDividerStartIndent: Dp = CouiPageDefaults.rowPadding,
 ) {
     if (content.isEmpty()) return
-
-    if (LocalUiStyle.current == UiStyle.Coui) {
-        CouiListGroup(modifier, title) {
-            content.forEachIndexed { index, itemContent ->
-                if (index > 0) CouiDivider(startIndent = couiDividerStartIndent)
-                CompositionLocalProvider(
-                    LocalCouiItemEdges provides couiGroupItemEdges(index == 0, index == content.lastIndex),
-                    content = itemContent,
-                )
-            }
-        }
-        return
-    }
 
     Column(modifier = modifier) {
         if (title.isNotEmpty()) {
@@ -191,31 +158,6 @@ fun SegmentedColumn(
 ) {
     val entries = SegmentedColumnScope().apply(content).entries
     if (entries.isEmpty()) return
-
-    if (LocalUiStyle.current == UiStyle.Coui) {
-        val firstVisible = entries.indexOfFirst { it.visible }
-        val lastVisible = entries.indexOfLast { it.visible }
-        CouiListGroup(modifier, title) {
-            entries.forEachIndexed { index, entry ->
-                key(entry.key) {
-                    AnimatedVisibility(
-                        visible = entry.visible,
-                        enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
-                        exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
-                    ) {
-                        Column {
-                            if (firstVisible >= 0 && index > firstVisible) CouiDivider()
-                            CompositionLocalProvider(
-                                LocalCouiItemEdges provides couiGroupItemEdges(index == firstVisible, index == lastVisible),
-                                content = entry.content,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        return
-    }
 
     Column(modifier = modifier) {
         if (title.isNotEmpty()) {
@@ -318,23 +260,6 @@ fun SegmentedItem(
     count: Int,
     content: @Composable () -> Unit,
 ) {
-    if (LocalUiStyle.current == UiStyle.Coui) {
-        val radius = CouiPageDefaults.shape.radius
-        val shape = if (count == 1) CouiPageDefaults.shape else RoundedCornerShape(
-            topStart = if (index == 0) radius else 0.dp,
-            topEnd = if (index == 0) radius else 0.dp,
-            bottomStart = if (index == count - 1) radius else 0.dp,
-            bottomEnd = if (index == count - 1) radius else 0.dp,
-        )
-        CouiListSurface(shape = shape) {
-            CompositionLocalProvider(
-                LocalCouiItemEdges provides couiGroupItemEdges(index == 0, index == count - 1),
-                content = content,
-            )
-        }
-        return
-    }
-
     CompositionLocalProvider(
         LocalListItemShapes provides defaultSingleSegmentedShape(index, count),
     ) {
@@ -347,16 +272,6 @@ fun SegmentedItemContainer(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    if (LocalUiStyle.current == UiStyle.Coui) {
-        if (LocalCouiListSurface.current) {
-            val edges = LocalCouiItemEdges.current
-            Column(modifier = modifier.fillMaxWidth().padding(top = edges.top, bottom = edges.bottom)) { content() }
-        } else {
-            CouiListSurface(modifier, content = content)
-        }
-        return
-    }
-
     val shapes = LocalListItemShapes.current ?: ListItemDefaults.segmentedShapes(0, 1)
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -383,22 +298,6 @@ fun SegmentedListItem(
     leadingContent: @Composable (() -> Unit)? = null,
     trailingContent: @Composable (() -> Unit)? = null,
 ) {
-    if (LocalUiStyle.current == UiStyle.Coui) {
-        CouiListItem(
-            modifier = modifier,
-            onClick = onClick,
-            onLongClick = onLongClick,
-            enabled = enabled,
-            interactionSource = interactionSource,
-            headlineContent = headlineContent,
-            overlineContent = overlineContent,
-            supportingContent = supportingContent,
-            leadingContent = leadingContent,
-            trailingContent = trailingContent,
-        )
-        return
-    }
-
     SegmentedListItem(
         onClick = onClick ?: {},
         onLongClick = onLongClick,
@@ -431,24 +330,6 @@ fun SegmentedListItem(
     trailingContent: @Composable (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
 ) {
-    if (LocalUiStyle.current == UiStyle.Coui) {
-        CouiListItem(
-            modifier = modifier,
-            onClick = { onCheckedChange(!checked) },
-            onLongClick = onLongClick,
-            enabled = enabled,
-            interactionSource = interactionSource,
-            checked = checked,
-            role = Role.Checkbox,
-            headlineContent = headlineContent,
-            overlineContent = overlineContent,
-            supportingContent = supportingContent,
-            leadingContent = leadingContent,
-            trailingContent = trailingContent,
-        )
-        return
-    }
-
     SegmentedListItem(
         checked = checked,
         onCheckedChange = onCheckedChange,
@@ -481,27 +362,7 @@ fun SegmentedListItem(
     leadingContent: @Composable (() -> Unit)? = null,
     trailingContent: @Composable (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
-    highlightSelected: Boolean = true,
 ) {
-    if (LocalUiStyle.current == UiStyle.Coui) {
-        CouiListItem(
-            modifier = modifier,
-            onClick = onClick,
-            onLongClick = onLongClick,
-            enabled = enabled,
-            interactionSource = interactionSource,
-            selected = selected,
-            role = Role.RadioButton,
-            highlightSelected = highlightSelected,
-            headlineContent = headlineContent,
-            overlineContent = overlineContent,
-            supportingContent = supportingContent,
-            leadingContent = leadingContent,
-            trailingContent = trailingContent,
-        )
-        return
-    }
-
     SegmentedListItem(
         selected = selected,
         onClick = onClick,
@@ -528,53 +389,31 @@ fun SegmentedSwitchItem(
     colors: ListItemColors = defaultSegmentedColors(),
     checked: Boolean,
     enabled: Boolean = true,
-    loading: Boolean = false,
-    loadingDescription: String? = null,
     onCheckedChange: (Boolean) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
     val interactionSource = remember { MutableInteractionSource() }
-    val onToggle = {
-        haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-        onCheckedChange(!checked)
-    }
-    val leading: (@Composable () -> Unit)? = icon?.let { { Icon(it, title) } }
-    val supporting: (@Composable () -> Unit)? = summary?.let { { Text(it) } }
-    val trailing: @Composable () -> Unit = {
-        ExpressiveSwitch(
-            checked = checked,
-            enabled = enabled,
-            onCheckedChange = null,
-            interactionSource = interactionSource,
-            onDragCheckedChange = onCheckedChange,
-            loading = loading,
-            loadingDescription = loadingDescription,
-        )
-    }
-    if (LocalUiStyle.current == UiStyle.Coui) {
-        CouiListItem(
-            onClick = onToggle,
-            enabled = enabled && !loading,
-            interactionSource = interactionSource,
-            checked = checked,
-            role = Role.Switch,
-            headlineContent = { Text(title) },
-            leadingContent = leading,
-            trailingContent = trailing,
-            supportingContent = supporting,
-        )
-    } else {
-        SegmentedListItem(
-            onClick = onToggle,
-            enabled = enabled,
-            interactionSource = interactionSource,
-            colors = colors,
-            headlineContent = { Text(title) },
-            leadingContent = leading,
-            trailingContent = trailing,
-            supportingContent = supporting,
-        )
-    }
+
+    SegmentedListItem(
+        onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+            onCheckedChange(!checked)
+        },
+        enabled = enabled,
+        interactionSource = interactionSource,
+        colors = colors,
+        headlineContent = { Text(title) },
+        leadingContent = icon?.let { { Icon(it, title) } },
+        trailingContent = {
+            ExpressiveSwitch(
+                checked = checked,
+                enabled = enabled,
+                onCheckedChange = null,
+                interactionSource = interactionSource,
+            )
+        },
+        supportingContent = summary?.let { { Text(it) } }
+    )
 }
 
 @Composable
@@ -591,6 +430,7 @@ fun SegmentedDropdownItem(
 ) {
     val haptic = LocalHapticFeedback.current
     var expanded by remember { mutableStateOf(false) }
+    var anchorOffset by remember { mutableStateOf(IntOffset.Zero) }
 
     val hasItems = items.isNotEmpty()
     val safeIndex = if (hasItems) {
@@ -599,63 +439,6 @@ fun SegmentedDropdownItem(
         -1
     }
 
-    if (LocalUiStyle.current == UiStyle.Coui) {
-        val anchor = rememberCouiMenuAnchor()
-        Box {
-            CouiListItem(
-                modifier = Modifier.couiMenuAnchor(anchor),
-                enabled = enabled,
-                onClick = {
-                    onClick?.invoke()
-                    haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                    if (hasItems) anchor.open { expanded = true }
-                },
-                hoverLocked = expanded,
-                leadingContent = icon?.let { { Icon(it, title) } },
-                headlineContent = { Text(title) },
-                supportingContent = summary?.let { { Text(it) } },
-                trailingContent = {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(0.42f),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = items.getOrNull(safeIndex).orEmpty(),
-                            textAlign = TextAlign.End,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
-                        )
-                        CouiPopupIcon(modifier = Modifier.padding(start = 4.dp))
-                    }
-                },
-            )
-            CouiMenu(
-                anchor = anchor,
-                modifier = Modifier.widthIn(min = 192.dp),
-                expanded = expanded,
-                onDismissRequest = { expanded = false },
-                items = items.mapIndexed { index, text ->
-                    CouiMenuItem(
-                        value = index,
-                        text = text,
-                        selected = index == safeIndex,
-                        icon = if (index == safeIndex) Icons.Filled.Check else null,
-                    )
-                },
-                onItemClick = { item ->
-                    if (item.value in items.indices) {
-                        haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                        onItemSelected(item.value)
-                    }
-                    expanded = false
-                },
-            )
-        }
-        return
-    }
-
-    var anchorOffset by remember { mutableStateOf(IntOffset.Zero) }
     Box(modifier = Modifier.trackPressPosition { anchorOffset = it.round() }) {
         SegmentedListItem(
             onClick = if (enabled) {
@@ -716,14 +499,12 @@ fun SegmentedRadioItem(
     colors: ListItemColors = defaultSegmentedColors(),
     selected: Boolean,
     enabled: Boolean = true,
-    highlightSelected: Boolean = true,
     onClick: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
 
     SegmentedListItem(
         selected = selected,
-        highlightSelected = highlightSelected,
         onClick = {
             haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
             onClick()
@@ -732,11 +513,11 @@ fun SegmentedRadioItem(
         colors = colors,
         headlineContent = { Text(title) },
         leadingContent = {
-            if (LocalUiStyle.current == UiStyle.Coui) {
-                CouiRadioButton(selected = selected, enabled = enabled)
-            } else {
-                RadioButton(selected = selected, onClick = null, enabled = enabled)
-            }
+            RadioButton(
+                selected = selected,
+                onClick = null,
+                enabled = enabled
+            )
         },
         supportingContent = summary?.let { { Text(it) } }
     )
@@ -765,17 +546,13 @@ fun SegmentedCheckboxItem(
         interactionSource = interactionSource,
         headlineContent = { Text(title) },
         leadingContent = {
-            if (LocalUiStyle.current == UiStyle.Coui) {
-                CouiCheckbox(checked = checked, enabled = enabled)
-            } else {
-                Checkbox(
-                    checked = checked,
-                    enabled = enabled,
-                    onCheckedChange = null,
-                    interactionSource = interactionSource,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
+            Checkbox(
+                checked = checked,
+                enabled = enabled,
+                onCheckedChange = null,
+                interactionSource = interactionSource,
+                modifier = Modifier.size(24.dp)
+            )
         },
         supportingContent = summary?.let { { Text(it) } }
     )

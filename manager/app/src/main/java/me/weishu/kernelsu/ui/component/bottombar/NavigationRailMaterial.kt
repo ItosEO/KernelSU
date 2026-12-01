@@ -27,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.WideNavigationRail
 import androidx.compose.material3.WideNavigationRailDefaults
 import androidx.compose.material3.WideNavigationRailItem
-import androidx.compose.material3.WideNavigationRailItemDefaults
 import androidx.compose.material3.WideNavigationRailValue
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.Composable
@@ -75,7 +74,6 @@ fun NavigationRailMaterial(
             state.targetValue == WideNavigationRailValue.Expanded
     }
 
-    val itemColors = WideNavigationRailItemDefaults.colors().withCouiColors()
     WideNavigationRail(
         modifier = modifier.fillMaxHeight(),
         state = state,
@@ -110,7 +108,6 @@ fun NavigationRailMaterial(
             WideNavigationRailItem(
                 railExpanded = expanded,
                 selected = selected,
-                colors = itemColors,
                 onClick = {
                     if (!selected) {
                         mainPagerState.animateToPage(index)

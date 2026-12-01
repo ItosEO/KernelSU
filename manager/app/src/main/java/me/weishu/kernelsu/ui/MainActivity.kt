@@ -68,10 +68,11 @@ import me.weishu.kernelsu.ui.component.bottombar.NavigationBadgeState
 import me.weishu.kernelsu.ui.component.bottombar.SideRail
 import me.weishu.kernelsu.ui.component.bottombar.rememberMainPagerState
 import me.weishu.kernelsu.ui.component.bottombar.useNavigationRail
+import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold as CouiScaffold
+import me.weishu.kernelsu.ui.component.coui.LocalToolbarPagerGestures
+import me.weishu.kernelsu.ui.component.coui.ToolbarPagerGestures
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.navigation3.IntentDispatcher
-import me.weishu.kernelsu.ui.component.material.LocalToolbarPagerGestures
-import me.weishu.kernelsu.ui.component.material.ToolbarPagerGestures
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.navigation3.Navigator
 import me.weishu.kernelsu.ui.navigation3.Route
@@ -147,8 +148,7 @@ class MainActivity : ComponentActivity() {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             val selectedMainPage by viewModel.selectedMainPage.collectAsStateWithLifecycle()
             val appSettings = uiState.appSettings
-            val uiStyle = uiState.uiStyle
-            val uiMode = uiStyle.mode
+            val uiMode = uiState.uiMode
             val darkMode = appSettings.colorMode.isDark || (appSettings.colorMode.isSystem && isSystemInDarkTheme())
 
             DisposableEffect(darkMode) {
@@ -193,7 +193,6 @@ class MainActivity : ComponentActivity() {
                 LocalEnableNavigationBadge provides uiState.enableNavigationBadge,
                 LocalModuleDescriptionMaxLines provides uiState.moduleDescriptionMaxLines,
                 LocalUiMode provides uiMode,
-                LocalUiStyle provides uiStyle,
             ) {
                 KernelSUTheme(appSettings = appSettings, uiMode = uiMode) {
                     IntentDispatcher(intentChannel = intentChannel)
@@ -279,11 +278,11 @@ class MainActivity : ComponentActivity() {
 
                     when (uiMode) {
                         UiMode.Material -> androidx.compose.material3.Scaffold(
-                            containerColor = if (uiStyle == UiStyle.Coui) {
-                                MaterialTheme.colorScheme.background
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainer
-                            },
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        ) { navDisplay() }
+
+                        UiMode.Coui -> androidx.compose.material3.Scaffold(
+                            containerColor = MaterialTheme.colorScheme.background,
                         ) { navDisplay() }
 
                         UiMode.Miuix -> Scaffold { navDisplay() }
@@ -382,13 +381,8 @@ fun MainScreen(
         NavigationBadgeState()
     }
     val uiMode = LocalUiMode.current
-    val materialContainerColor = if (LocalUiStyle.current == UiStyle.Coui) {
-        MaterialTheme.colorScheme.background
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
     val surfaceColor = when (uiMode) {
-        UiMode.Material -> MaterialTheme.colorScheme.surface // Blur is not used in Material, this is just a placeholder
+        UiMode.Material, UiMode.Coui -> MaterialTheme.colorScheme.surface
         UiMode.Miuix -> MiuixTheme.colorScheme.surface
     }
     val blurBackdrop = rememberBlurBackdrop(enableBlur)
@@ -410,7 +404,7 @@ fun MainScreen(
 
     MainScreenBackHandler(mainPagerState, navController)
 
-    val toolbarGestures = if (LocalUiStyle.current == UiStyle.Coui) remember { ToolbarPagerGestures() } else null
+    val toolbarGestures = if (uiMode == UiMode.Coui) remember { ToolbarPagerGestures() } else null
     CompositionLocalProvider(
         LocalMainPagerState provides mainPagerState,
         LocalToolbarPagerGestures provides toolbarGestures,
@@ -461,8 +455,12 @@ fun MainScreen(
             val navBarBottomPadding = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
 
             when (uiMode) {
-                UiMode.Material -> androidx.compose.material3.Scaffold(
-                    containerColor = materialContainerColor
+                UiMode.Material, UiMode.Coui -> androidx.compose.material3.Scaffold(
+                    containerColor = if (uiMode == UiMode.Coui) {
+                        MaterialTheme.colorScheme.background
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainer
+                    },
                 ) {
                     Row {
                         SideRail(navigationBadge)
@@ -506,8 +504,12 @@ fun MainScreen(
             when (uiMode) {
                 UiMode.Material -> ExpressiveScaffold(
                     bottomBar = bottomBar,
-                    containerColor = materialContainerColor
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer
                 ) { innerPadding ->
+                    pagerContent(innerPadding.calculateBottomPadding())
+                }
+
+                UiMode.Coui -> CouiScaffold(bottomBar = bottomBar) { innerPadding ->
                     pagerContent(innerPadding.calculateBottomPadding())
                 }
 
