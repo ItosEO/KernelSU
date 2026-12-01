@@ -3,19 +3,12 @@ package me.weishu.kernelsu.ui.screen.colorpalette
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
-import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import me.weishu.kernelsu.KernelSUApplication
 import me.weishu.kernelsu.ui.LocalUiMode
 import me.weishu.kernelsu.ui.UiMode
@@ -28,16 +21,8 @@ fun ColorPaletteScreen() {
     val navigator = LocalNavigator.current
     val context = LocalContext.current
     val activity = LocalActivity.current
-    val activityScope = (activity as? LifecycleOwner)?.lifecycleScope
     val viewModel = viewModel<SettingsViewModel>()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val useCoui = LocalUiMode.current == UiMode.Coui
-    var predictiveBackLoading by remember { mutableStateOf(false) }
-    fun applyPredictiveBack(enabled: Boolean) {
-        viewModel.setEnablePredictiveBack(enabled)
-        KernelSUApplication.setEnableOnBackInvokedCallback(context.applicationInfo, enabled)
-        activity?.recreate()
-    }
     val currentPaletteStyle = try {
         PaletteStyle.valueOf(uiState.colorStyle)
     } catch (_: Exception) {
@@ -67,19 +52,10 @@ fun ColorPaletteScreen() {
         onSetEnableFloatingBottomBar = viewModel::setEnableFloatingBottomBar,
         onSetEnableFloatingBottomBarBlur = viewModel::setEnableFloatingBottomBarBlur,
         onSetEnableNavigationBadge = viewModel::setEnableNavigationBadge,
-        onSetEnablePredictiveBack = { enabled ->
-            if (useCoui && activityScope != null) {
-                if (!predictiveBackLoading) {
-                    predictiveBackLoading = true
-                    activityScope.launch {
-                        // 让加载动画在 Activity 重建前可见。
-                        delay(250)
-                        applyPredictiveBack(enabled)
-                    }
-                }
-            } else {
-                applyPredictiveBack(enabled)
-            }
+        onSetEnablePredictiveBack = {
+            viewModel.setEnablePredictiveBack(it)
+            KernelSUApplication.setEnableOnBackInvokedCallback(context.applicationInfo, it)
+            activity?.recreate()
         },
         onSetEnableSwipeDismiss = viewModel::setEnableSwipeDismiss,
         onSetPagerInterceptionMode = viewModel::setPagerInterceptionMode,
@@ -90,6 +66,6 @@ fun ColorPaletteScreen() {
     when (LocalUiMode.current) {
         UiMode.Miuix -> ColorPaletteScreenMiuix(state, actions)
         UiMode.Material -> ColorPaletteScreenMaterial(state, actions)
-        UiMode.Coui -> ColorPaletteScreenCoui(state, actions, predictiveBackLoading)
+        UiMode.Coui -> ColorPaletteScreenCoui(state, actions)
     }
 }

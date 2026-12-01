@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_enable_predictive_back_applying">正在应用预测性返回手势设置</string>
+    <string name="settings_coui_native_colors">COUI 原生配色</string>
+    <string name="settings_coui_wallpaper_colors">壁纸取色</string>
+    <string name="manager_search_hint">搜索</string>
+    <string name="manager_search_clear">清空搜索</string>
+</resources>

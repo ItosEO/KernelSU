@@ -1,0 +1,108 @@
+name: Personal Manager
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-manager:
+    if: github.repository == 'ItosEO/KernelSU'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: manager
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew :app:compileReleaseKotlin :app:testDebugUnitTest
+
+  build-lkm:
+    if: &personal_release github.repository == 'ItosEO/KernelSU' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/build-lkm.yml
+    with:
+      package_name: me.weishu.kernelsu
+      expected_size: '0x0328'
+      expected_hash: &itos_cert_sha256 '47608da93d2147b926043475951234dfc423626344e3b322430b6bd2ae68d6d7'
+
+  build-ksuinit:
+    if: *personal_release
+    uses: ./.github/workflows/ksuinit.yml
+
+  build-ksud:
+    needs: [build-lkm, build-ksuinit]
+    uses: ./.github/workflows/ksud.yml
+    with:
+      target: aarch64-linux-android
+      pack_lkm: true
+      pack_ksuinit: true
+
+  sign-manager:
+    needs: [check-manager, build-ksud]
+    runs-on: ubuntu-latest
+    environment: personal-signing
+    defaults:
+      run:
+        working-directory: manager
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: ksud-aarch64-linux-android
+          path: manager/app/src/main/jniLibs/arm64-v8a
+      - name: Build manager
+        run: |
+          mv app/src/main/jniLibs/arm64-v8a/{ksud,libksud.so}
+          chmod 755 app/src/main/jniLibs/arm64-v8a/libksud.so
+          ./gradlew :app:assembleRelease
+      - name: Sign manager
+        shell: bash
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          EXPECTED_CERT_SHA256: *itos_cert_sha256
+        run: |
+          : "${KEYSTORE:?Missing KEYSTORE secret}"
+          umask 077
+          keystore=$(mktemp "$RUNNER_TEMP/itos.XXXXXX")
+          trap 'rm -f "$keystore"' EXIT
+          printf '%s' "$KEYSTORE" | base64 --decode > "$keystore"
+          unset KEYSTORE
+
+          output_dir=app/build/outputs/apk/release
+          apk=$(jq -er '.elements[0].outputFile' "$output_dir/output-metadata.json")
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          signed_apk="$RUNNER_TEMP/${apk%-release.apk}-itos-arm64.apk"
+          "$apksigner" sign --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --v1-signing-enabled false --v2-signing-enabled true \
+            --v3-signing-enabled false --v4-signing-enabled false \
+            --out "$signed_apk" "$output_dir/$apk"
+
+          report=$("$apksigner" verify --verbose --print-certs "$signed_apk")
+          grep -Fx 'Verified using v2 scheme (APK Signature Scheme v2): true' <<< "$report"
+          awk '/certificate SHA-256 digest:/ {print $NF}' <<< "$report" | grep -Fx "$EXPECTED_CERT_SHA256"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: manager-itos-arm64
+          path: ${{ runner.temp }}/*-itos-arm64.apk
+          if-no-files-found: error

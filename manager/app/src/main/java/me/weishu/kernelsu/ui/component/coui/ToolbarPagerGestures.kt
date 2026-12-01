@@ -2,13 +2,31 @@ package me.weishu.kernelsu.ui.component.coui
 
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
+import me.weishu.kernelsu.ui.LocalMainPagerState
+import me.weishu.kernelsu.ui.LocalUiMode
+import me.weishu.kernelsu.ui.UiMode
+import me.weishu.kernelsu.ui.component.bottombar.MainPagerState
 
 internal val LocalToolbarPagerGestures = staticCompositionLocalOf<ToolbarPagerGestures?> { null }
+
+@Composable
+internal fun ProvideMainPager(state: MainPagerState, content: @Composable (Modifier) -> Unit) {
+    val gestures = if (LocalUiMode.current == UiMode.Coui) remember { ToolbarPagerGestures() } else null
+    CompositionLocalProvider(
+        LocalMainPagerState provides state,
+        LocalToolbarPagerGestures provides gestures,
+    ) {
+        content(gestures?.beforePager() ?: Modifier)
+    }
+}
 
 internal class ToolbarPagerGestures {
     private val toolbarPointers = mutableSetOf<PointerId>()

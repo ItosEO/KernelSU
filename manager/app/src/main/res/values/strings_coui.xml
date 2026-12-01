@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_enable_predictive_back_applying">Applying predictive back gesture setting</string>
+    <string name="settings_coui_native_colors">COUI colors</string>
+    <string name="settings_coui_wallpaper_colors">Wallpaper colors</string>
+    <string name="manager_search_hint">Search</string>
+    <string name="manager_search_clear">Clear search</string>
+</resources>

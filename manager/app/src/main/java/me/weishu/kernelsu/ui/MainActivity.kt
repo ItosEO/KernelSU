@@ -69,9 +69,7 @@ import me.weishu.kernelsu.ui.component.bottombar.SideRail
 import me.weishu.kernelsu.ui.component.bottombar.rememberMainPagerState
 import me.weishu.kernelsu.ui.component.bottombar.useNavigationRail
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold as CouiScaffold
-import me.weishu.kernelsu.ui.component.coui.LocalToolbarPagerGestures
-import me.weishu.kernelsu.ui.component.coui.ToolbarPagerGestures
-import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
+import me.weishu.kernelsu.ui.component.coui.ProvideMainPager
 import me.weishu.kernelsu.ui.navigation3.IntentDispatcher
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.navigation3.Navigator
@@ -278,7 +276,7 @@ class MainActivity : ComponentActivity() {
 
                     when (uiMode) {
                         UiMode.Material -> androidx.compose.material3.Scaffold(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer
                         ) { navDisplay() }
 
                         UiMode.Coui -> androidx.compose.material3.Scaffold(
@@ -404,17 +402,12 @@ fun MainScreen(
 
     MainScreenBackHandler(mainPagerState, navController)
 
-    val toolbarGestures = if (uiMode == UiMode.Coui) remember { ToolbarPagerGestures() } else null
-    CompositionLocalProvider(
-        LocalMainPagerState provides mainPagerState,
-        LocalToolbarPagerGestures provides toolbarGestures,
-    ) {
+    ProvideMainPager(mainPagerState) { toolbarGestureModifier ->
         val contentReady = rememberContentReady()
         val pagerContent = @Composable { bottomInnerPadding: Dp ->
             Box(modifier = if (blurBackdrop != null) Modifier.layerBackdrop(blurBackdrop) else Modifier) {
                 HorizontalPager(
-                    modifier = Modifier
-                        .then(toolbarGestures?.beforePager() ?: Modifier)
+                    modifier = toolbarGestureModifier
                         .pagerGestureOverride(
                             pagerState = mainPagerState.pagerState,
                             mode = pagerMode,
@@ -502,7 +495,7 @@ fun MainScreen(
             }
 
             when (uiMode) {
-                UiMode.Material -> ExpressiveScaffold(
+                UiMode.Material -> androidx.compose.material3.Scaffold(
                     bottomBar = bottomBar,
                     containerColor = MaterialTheme.colorScheme.surfaceContainer
                 ) { innerPadding ->

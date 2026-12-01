@@ -1,6 +1,7 @@
 package me.weishu.kernelsu.ui.screen.colorpalette
 
 import android.os.Build
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -55,6 +56,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -72,9 +76,13 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import com.itos.coui.theme.CouiTheme
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import me.weishu.kernelsu.R
 import com.itos.coui.slider.Slider as CouiSlider
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
@@ -97,7 +105,6 @@ import kotlin.math.roundToInt
 fun ColorPaletteScreenCoui(
     state: ColorPaletteUiState,
     actions: ColorPaletteScreenActions,
-    predictiveBackLoading: Boolean,
 ) {
     val scrollBehavior = rememberManagerTopBarScrollBehavior()
     val uiState = state.uiState
@@ -106,6 +113,8 @@ fun ColorPaletteScreenCoui(
     val colorStyle = state.currentPaletteStyle
     val colorSpec = state.currentColorSpec
     val haptic = LocalHapticFeedback.current
+    val activityScope = (LocalActivity.current as? LifecycleOwner)?.lifecycleScope
+    var predictiveBackLoading by remember { mutableStateOf(false) }
 
     ExpressiveScaffold(
         topBar = {
@@ -261,7 +270,18 @@ fun ColorPaletteScreenCoui(
                                     checked = uiState.enablePredictiveBack,
                                     loading = predictiveBackLoading,
                                     loadingDescription = stringResource(R.string.settings_enable_predictive_back_applying),
-                                    onCheckedChange = actions.onSetEnablePredictiveBack
+                                    onCheckedChange = { enabled ->
+                                        if (activityScope == null) {
+                                            actions.onSetEnablePredictiveBack(enabled)
+                                        } else if (!predictiveBackLoading) {
+                                            predictiveBackLoading = true
+                                            activityScope.launch {
+                                                // 让加载动画在 Activity 重建前可见。
+                                                delay(250)
+                                                actions.onSetEnablePredictiveBack(enabled)
+                                            }
+                                        }
+                                    },
                                 )
                             }
                         )
