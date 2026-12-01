@@ -7,7 +7,7 @@ import me.weishu.kernelsu.ui.UiMode
 
 @Immutable
 data class SettingsUiState(
-    val uiMode: UiMode = UiMode.Miuix,
+    val uiMode: UiMode = UiMode.DEFAULT,
     val checkUpdate: Boolean = true,
     val checkModuleUpdate: Boolean = true,
     val themeMode: Int = 0,
@@ -16,7 +16,7 @@ data class SettingsUiState(
     val keyColor: Int = 0,
     val colorStyle: String = PaletteStyle.TonalSpot.name,
     val colorSpec: String = ColorSpec.SpecVersion.SPEC_2025.name,
-    val enablePredictiveBack: Boolean = false,
+    val enablePredictiveBack: Boolean = true,
     val enableSwipeDismiss: Boolean = true,
     val pagerInterceptionMode: Int = 1,
     val enableBlur: Boolean = true,
