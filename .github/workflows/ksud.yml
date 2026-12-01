@@ -5,6 +5,9 @@ on:
       target:
         required: true
         type: string
+      package_name:
+        type: string
+        default: ''
       pack_lkm:
         required: false
         type: boolean
@@ -59,8 +62,11 @@ jobs:
     - name: Build ksud
       env:
         ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        MANAGER_PACKAGE_NAME: ${{ inputs.package_name }}
       run: |
-        if [ "${{ github.event_name }}" = "pull_request" ]; then
+        if [ -n "$MANAGER_PACKAGE_NAME" ]; then
+          export KSU_PACKAGE_NAME="$MANAGER_PACKAGE_NAME"
+        elif [ "${{ github.event_name }}" = "pull_request" ]; then
           export KSU_PACKAGE_NAME="me.weishu.kernelsu.pr"
         fi
         if [ "${{ inputs.target }}" = riscv64-linux-android ]; then

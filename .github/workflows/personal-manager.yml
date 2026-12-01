@@ -30,7 +30,7 @@ jobs:
     if: &personal_release github.repository == 'ItosEO/KernelSU' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/build-lkm.yml
     with:
-      package_name: me.weishu.kernelsu
+      package_name: &personal_package io.github.itos.usk
       expected_size: '0x0328'
       expected_hash: &itos_cert_sha256 '47608da93d2147b926043475951234dfc423626344e3b322430b6bd2ae68d6d7'
 
@@ -43,6 +43,7 @@ jobs:
     uses: ./.github/workflows/ksud.yml
     with:
       target: aarch64-linux-android
+      package_name: *personal_package
       pack_lkm: true
       pack_ksuinit: true
 
@@ -68,6 +69,8 @@ jobs:
           name: ksud-aarch64-linux-android
           path: manager/app/src/main/jniLibs/arm64-v8a
       - name: Build manager
+        env:
+          ORG_GRADLE_PROJECT_KSU_PACKAGE_NAME: *personal_package
         run: |
           mv app/src/main/jniLibs/arm64-v8a/{ksud,libksud.so}
           chmod 755 app/src/main/jniLibs/arm64-v8a/libksud.so
