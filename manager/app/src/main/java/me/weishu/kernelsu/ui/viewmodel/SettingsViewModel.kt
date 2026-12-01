@@ -88,6 +88,8 @@ class SettingsViewModel(
             } else {
                 repo.getShellSuAdbOnlyPersistValue() == 1L
             }
+            val avcSpoofStatus = repo.getAvcSpoofStatus()
+            val isAvcSpoofEnabled = repo.isAvcSpoofEnabled()
             val isDefaultUmountModules = repo.isDefaultUmountModules()
             val uiMode = UiMode.fromValue(repo.uiMode)
             val autoJailbreak = repo.autoJailbreak
@@ -122,6 +124,8 @@ class SettingsViewModel(
                     isAdbRootEnabled = isAdbRootEnabled,
                     shellSuAdbOnlyStatus = shellSuAdbOnlyStatus,
                     isShellSuAdbOnlyEnabled = isShellSuAdbOnlyEnabled,
+                    avcSpoofStatus = avcSpoofStatus,
+                    isAvcSpoofEnabled = isAvcSpoofEnabled,
                     kernelUmountStatus = kernelUmountStatus,
                     isKernelUmountEnabled = isKernelUmountEnabled,
                     selinuxHideStatus = selinuxHideStatus,
@@ -361,6 +365,15 @@ class SettingsViewModel(
             if (repo.setShellSuAdbOnlyEnabled(enabled)) {
                 repo.execKsudFeatureSave()
                 _uiState.update { it.copy(isShellSuAdbOnlyEnabled = enabled) }
+            }
+        }
+    }
+
+    fun setAvcSpoofEnabled(enabled: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            if (repo.setAvcSpoofEnabled(enabled)) {
+                repo.execKsudFeatureSave()
+                _uiState.update { it.copy(isAvcSpoofEnabled = enabled) }
             }
         }
     }

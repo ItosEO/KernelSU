@@ -240,3 +240,19 @@ bool is_selinux_hide_enabled() {
     }
     return value != 0;
 }
+
+bool set_avc_spoof_enabled(bool enabled) {
+    return set_feature(KSU_FEATURE_AVC_SPOOF, enabled ? 1 : 0);
+}
+
+bool is_avc_spoof_enabled() {
+    uint64_t value = 0;
+    bool supported = false;
+    if (!get_feature(KSU_FEATURE_AVC_SPOOF, &value, &supported)) {
+        return false;
+    }
+    if (!supported) {
+        return false;
+    }
+    return value != 0;
+}

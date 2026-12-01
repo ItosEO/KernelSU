@@ -27,6 +27,7 @@
 #include "feature/selinux_hide.h"
 #include "feature/module_blacklist.h"
 #include "feature/shell_su_adb_only.h"
+#include "feature/avc_spoof.h"
 #include "infra/symbol_resolver.h"
 #include "preinit/preinit.h"
 
@@ -158,6 +159,7 @@ int __init kernelsu_init(void)
     ksu_lsm_hook_init();
     ksu_selinux_hide_init();
     ksu_shell_su_adb_only_init();
+    ksu_avc_spoof_init();
 
     ksu_supercalls_init();
     ksu_app_profile_init();
@@ -187,6 +189,7 @@ int __init kernelsu_init(void)
         track_throne(false);
 
         ksu_feature_apply_forced();
+        ksu_avc_spoof_on_sepolicy_ready();
 
         if (!getenforce()) {
             pr_info("Permissive SELinux, enforcing\n");
@@ -237,6 +240,7 @@ void __exit kernelsu_exit(void)
 
     ksu_allowlist_exit();
 
+    ksu_avc_spoof_exit();
     ksu_shell_su_adb_only_exit();
     ksu_selinux_hide_exit();
     ksu_lsm_hook_exit();

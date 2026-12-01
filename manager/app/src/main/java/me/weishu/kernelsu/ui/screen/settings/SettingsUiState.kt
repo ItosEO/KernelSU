@@ -55,6 +55,10 @@ data class SettingsUiState(
     val shellSuAdbOnlyStatus: String = "",
     val isShellSuAdbOnlyEnabled: Boolean = false,
 
+    // AVC Spoof
+    val avcSpoofStatus: String = "",
+    val isAvcSpoofEnabled: Boolean = false,
+
     val isLkmMode: Boolean = false,
     val isLateLoadMode: Boolean = false,
 
@@ -78,6 +82,7 @@ data class SettingsScreenActions(
     val onSetSulogEnabled: (Boolean) -> Unit,
     val onSetAdbRootEnabled: (Boolean) -> Unit,
     val onSetShellSuAdbOnlyEnabled: (Boolean) -> Unit,
+    val onSetAvcSpoofEnabled: (Boolean) -> Unit,
     val onSetDefaultUmountModules: (Boolean) -> Unit,
     val onSetEnableWebDebugging: (Boolean) -> Unit,
     val onSetAutoJailbreak: (Boolean) -> Unit,
