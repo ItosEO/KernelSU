@@ -45,7 +45,7 @@ class SettingsRepositoryImpl : SettingsRepository {
     }
 
     override var uiMode: String
-        get() = prefs.getString("ui_mode", UiMode.DEFAULT_VALUE) ?: UiMode.DEFAULT_VALUE
+        get() = prefs.getString("ui_mode", null) ?: UiMode.DEFAULT.value
         set(value) = prefs.edit { putString("ui_mode", value) }
 
     override var checkUpdate: Boolean
@@ -81,7 +81,7 @@ class SettingsRepositoryImpl : SettingsRepository {
         set(value) = prefs.edit { putString("color_spec", value) }
 
     override var enablePredictiveBack: Boolean
-        get() = prefs.getBoolean("enable_predictive_back", false)
+        get() = prefs.getBoolean("enable_predictive_back", true)
         set(value) = prefs.edit { putBoolean("enable_predictive_back", value) }
 
     override var enableSwipeDismiss: Boolean

@@ -27,6 +27,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.FixedScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
@@ -89,8 +90,9 @@ fun AboutScreenCoui(
                     fontSize = MaterialTheme.typography.headlineMedium.fontSize
                 )
                 Text(
-                    text = state.versionName,
-                    fontSize = MaterialTheme.typography.bodyMedium.fontSize
+                    text = state.versionLabel,
+                    fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                    textAlign = TextAlign.Center,
                 )
             }
             SegmentedColumn(

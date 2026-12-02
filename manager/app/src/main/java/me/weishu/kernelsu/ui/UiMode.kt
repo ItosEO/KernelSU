@@ -8,11 +8,11 @@ enum class UiMode(val value: String, val label: String) {
     Coui("coui", "COUI");
 
     companion object {
-        @JvmStatic
-        fun fromValue(value: String?): UiMode = entries.find { it.value == value } ?: Miuix
+        val DEFAULT = Coui
 
-        val DEFAULT_VALUE = Miuix.value
+        @JvmStatic
+        fun fromValue(value: String?): UiMode = entries.find { it.value == value } ?: DEFAULT
     }
 }
 
-val LocalUiMode = staticCompositionLocalOf { UiMode.Miuix }
+val LocalUiMode = staticCompositionLocalOf { UiMode.DEFAULT }

@@ -360,7 +360,7 @@ private fun AboutContent(
                         versionCodeY = y + size.height
                     },
                 color = colorScheme.onSurfaceVariantSummary,
-                text = state.versionName,
+                text = state.versionLabel,
                 fontSize = 14.sp,
                 textAlign = TextAlign.Center,
             )
