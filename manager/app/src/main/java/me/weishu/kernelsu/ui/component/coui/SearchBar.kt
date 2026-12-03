@@ -1,7 +1,11 @@
 package me.weishu.kernelsu.ui.component.coui
 
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -9,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,27 +31,38 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import com.itos.coui.backdrop.couiBackdrop
 import com.itos.coui.backdrop.rememberCouiBackdrop
 import com.itos.coui.menu.ProvideCouiMenuBackdrop
@@ -79,11 +95,29 @@ fun SearchAppBar(
     searchContent: @Composable BoxScope.(topPadding: Dp, bottomPadding: Dp, closeSearch: () -> Unit) -> Unit = { _, _, _ -> }
 ) {
     val toolbarBackdrop = checkNotNull(LocalManagerCouiBodyBackdrop.current)
+    val searchDensity = LocalDensity.current
     var expanded by rememberSaveable { mutableStateOf(false) }
+    // The resting field and the overlay live in different windows.
+    var restingSearchBounds by remember { mutableStateOf<Rect?>(null) }
+    var expandedSearchBounds by remember { mutableStateOf<Rect?>(null) }
+    val overlayReady = restingSearchBounds != null && expandedSearchBounds != null
+    val targetExpanded = expanded && overlayReady
+    val searchState = rememberCouiSearchBarState(targetExpanded)
+    val transition = updateTransition(targetExpanded, label = "searchOverlay")
+    val progress by transition.animateFloat(
+        transitionSpec = { tween(durationMillis = 280, easing = FastOutSlowInEasing) },
+        label = "searchPosition",
+    ) { if (it) 1f else 0f }
+    val showOverlay = expanded || transition.currentState || transition.isRunning || searchState.active
 
     val closeSearch: () -> Unit = {
-        expanded = false
-        onClearClick()
+        if (expanded) {
+            expanded = false
+            onClearClick()
+        }
+    }
+    val onExpandedChange: (Boolean) -> Unit = { open ->
+        if (open) expanded = true else closeSearch()
     }
     val searchHint = stringResource(R.string.manager_search_hint)
     val cancelText = stringResource(android.R.string.cancel)
@@ -95,21 +129,26 @@ fun SearchAppBar(
     val compactBlurExtension = CompactSearchListSpacing - 2.dp
     val searchField: @Composable () -> Unit = {
         val liftProgress by animateFloatAsState(if (isContentScrolled()) 1f else 0f, label = "searchLift")
-        CouiSearchBar(
-            modifier = Modifier.fillMaxWidth().windowInsetsPadding(horizontalInsets)
+        Box(
+            Modifier.fillMaxWidth().windowInsetsPadding(horizontalInsets)
                 .then(searchGesture)
                 .offset { IntOffset(0, -(4.dp * liftProgress).roundToPx()) }
                 .padding(bottom = 4.dp),
-            state = rememberCouiSearchBarState(expanded = false),
-            query = "",
-            onQueryChange = {},
-            onExpandedChange = { expanded = it },
-            placeholder = searchHint,
-            cancelText = cancelText,
-            clearDescription = clearText,
-            shadowProgress = liftProgress,
-            enabled = !expanded,
-        )
+        ) {
+            CouiSearchBar(
+                modifier = Modifier
+                    .onGloballyPositioned { restingSearchBounds = it.searchBoundsOnScreen() }
+                    .graphicsLayer { alpha = if (showOverlay && overlayReady) 0f else 1f },
+                state = rememberCouiSearchBarState(expanded = false),
+                query = "",
+                onQueryChange = {},
+                onExpandedChange = onExpandedChange,
+                placeholder = searchHint,
+                cancelText = cancelText,
+                clearDescription = clearText,
+                shadowProgress = liftProgress,
+            )
+        }
     }
     if (compactCoui) {
         ManagerCouiCompactHeader(
@@ -142,16 +181,24 @@ fun SearchAppBar(
         }
     }
 
-    if (expanded) {
+    if (showOverlay) {
         Dialog(
             onDismissRequest = closeSearch,
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
         ) {
+            val window = (LocalView.current.parent as DialogWindowProvider).window
+            DisposableEffect(window) {
+                window.setDimAmount(0f)
+                window.setWindowAnimations(0)
+                onDispose { expandedSearchBounds = null }
+            }
             val background = CouiTheme.colorScheme.background
-            val backdrop = rememberCouiBackdrop()
+            // The moving capsule still needs the page behind the translucent overlay.
+            val backdrop = rememberCouiBackdrop(parent = toolbarBackdrop)
+            val density = LocalDensity.current
             ProvideCouiMenuBackdrop { windowSource ->
                 Scaffold(
-                    Modifier.fillMaxSize().then(windowSource).background(background)
+                    Modifier.fillMaxSize().then(windowSource)
                         .windowInsetsPadding(horizontalInsets)
                         .imePadding(),
                     topBar = {
@@ -159,32 +206,64 @@ fun SearchAppBar(
                             modifier = Modifier.fillMaxWidth(),
                             backdrop = backdrop,
                             bottomExtension = compactBlurExtension,
+                            backgroundAlpha = progress,
                             gradientColor = background,
                         ) {
-                            CouiSearchBar(
+                            Box(
                                 modifier = Modifier.fillMaxWidth()
                                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
                                     .padding(top = 8.dp, bottom = 1.dp),
-                                state = rememberCouiSearchBarState(expanded = true),
-                                query = searchText,
-                                onQueryChange = {
-                                    if (it.isEmpty()) onClearClick() else onSearchTextChange(it)
-                                },
-                                onExpandedChange = { if (!it) closeSearch() },
-                                placeholder = searchHint,
-                                cancelText = cancelText,
-                                clearDescription = clearText,
-                            )
+                            ) {
+                                Box(Modifier.fillMaxWidth().onGloballyPositioned {
+                                    expandedSearchBounds = it.searchBoundsOnScreen()
+                                }) {
+                                    val resting = restingSearchBounds
+                                    val destination = expandedSearchBounds
+                                    val travel = if (resting != null && destination != null) {
+                                        val remaining = 1f - progress
+                                        with(density) {
+                                            Modifier.absolutePadding(
+                                                left = ((resting.left - destination.left).coerceAtLeast(0f) * remaining).toDp(),
+                                                top = ((resting.top - destination.top).coerceAtLeast(0f) * remaining).toDp(),
+                                                right = ((destination.right - resting.right).coerceAtLeast(0f) * remaining).toDp(),
+                                            )
+                                        }
+                                    } else Modifier
+                                    Box(travel.fillMaxWidth()) {
+                                        CompositionLocalProvider(LocalDensity provides searchDensity) {
+                                            CouiSearchBar(
+                                                modifier = Modifier.graphicsLayer { alpha = if (overlayReady) 1f else 0f },
+                                                state = searchState,
+                                                query = searchText,
+                                                onQueryChange = {
+                                                    if (it.isEmpty()) onClearClick() else onSearchTextChange(it)
+                                                },
+                                                onExpandedChange = onExpandedChange,
+                                                placeholder = searchHint,
+                                                cancelText = cancelText,
+                                                clearDescription = clearText,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         }
                     },
-                    containerColor = background,
+                    containerColor = Color.Transparent,
                     contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 ) { padding ->
-                    Box(Modifier.fillMaxSize().couiBackdrop(backdrop).background(background).consumeWindowInsets(padding)) {
+                    Box(
+                        Modifier.fillMaxSize().couiBackdrop(backdrop)
+                            .background(background.copy(alpha = progress)).consumeWindowInsets(padding)
+                    ) {
                         val bottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                         val topPadding = padding.calculateTopPadding() + CompactSearchListSpacing
-                        if (searchText.isNotEmpty()) searchContent(topPadding, bottomPadding, closeSearch)
-                        else defaultContent(topPadding, bottomPadding, closeSearch)
+                        if (targetExpanded) {
+                            Box(Modifier.fillMaxSize().graphicsLayer { alpha = searchState.resultsAlpha }) {
+                                if (searchText.isNotEmpty()) searchContent(topPadding, bottomPadding, closeSearch)
+                                else defaultContent(topPadding, bottomPadding, closeSearch)
+                            }
+                        }
                         SnackBarHost(
                             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 16.dp),
                             hostState = snackbarHostState,
@@ -195,6 +274,8 @@ fun SearchAppBar(
         }
     }
 }
+
+private fun LayoutCoordinates.searchBoundsOnScreen(): Rect = Rect(positionOnScreen(), size.toSize())
 
 private val searchHeaderTitleEasing = CubicBezierEasing(.33f, 0f, .67f, 1f)
 
