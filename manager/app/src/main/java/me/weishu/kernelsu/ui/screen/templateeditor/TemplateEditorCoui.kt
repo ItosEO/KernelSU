@@ -23,14 +23,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
+import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.textfield.TextField
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.coui.ManagerLargeTopAppBar
 import me.weishu.kernelsu.ui.component.coui.LargeTopBarContentSpacing
+import me.weishu.kernelsu.ui.component.coui.LocalCouiItemEdges
 import me.weishu.kernelsu.ui.component.coui.ManagerTopBarButton
 import me.weishu.kernelsu.ui.component.coui.ManagerTopBarScrollBehavior
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
-import me.weishu.kernelsu.ui.component.coui.SegmentedTextField
 import me.weishu.kernelsu.ui.component.coui.TopBarBackButton
 import me.weishu.kernelsu.ui.component.coui.managerVerticalScroll
 import me.weishu.kernelsu.ui.component.coui.rememberManagerTopBarScrollBehavior
@@ -91,7 +93,6 @@ fun TemplateEditorScreenCoui(
                                     label = stringResource(id = R.string.app_profile_template_id),
                                     value = state.template.id,
                                     errorHint = state.idErrorHint,
-                                    isError = state.idErrorHint.isNotEmpty(),
                                     readOnly = state.readOnly,
                                     onValueChange = actions.onIdChange,
                                 )
@@ -143,24 +144,29 @@ private fun TemplateEditorListItem(
     label: String,
     value: String,
     errorHint: String = "",
-    isError: Boolean = false,
     multiline: Boolean = false,
     readOnly: Boolean = false,
     onValueChange: (String) -> Unit
 ) {
-    SegmentedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = label,
-        supportingContent = if (isError && errorHint.isNotEmpty()) {
-            { Text(errorHint, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall) }
-        } else null,
-        isError = isError,
-        singleLine = !multiline,
-        minLines = 1,
-        maxLines = if (multiline) 100 else 1,
-        readOnly = readOnly
-    )
+    val edges = LocalCouiItemEdges.current
+    Column(Modifier.padding(top = edges.top, bottom = edges.bottom)) {
+        TextField(
+            value = value,
+            onValueChange = onValueChange,
+            title = label,
+            placeholder = "-",
+            maxLines = if (multiline) 100 else 1,
+            readOnly = readOnly,
+        )
+        if (errorHint.isNotEmpty()) {
+            Text(
+                text = errorHint,
+                modifier = Modifier.padding(horizontal = CouiPageDefaults.rowPadding).padding(bottom = 8.dp),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.labelSmall,
+            )
+        }
+    }
 }
 
 @Composable

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,7 +23,10 @@ import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogActionStyle
 import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.menu.rememberCouiWindowBackdrop
+import com.itos.coui.textfield.CouiTextFieldDefaults
+import com.itos.coui.textfield.UnderlinedTextField
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
@@ -423,33 +425,40 @@ private fun SELinuxDialog(
     val title = stringResource(R.string.profile_selinux_context)
     val confirmText = stringResource(R.string.confirm)
     val dismissText = stringResource(android.R.string.cancel)
+    val fieldColors = CouiTextFieldDefaults.underlinedColors()
+    val errorColors = fieldColors.copy(
+        cursor = fieldColors.errorCounter,
+        indicator = fieldColors.errorCounter,
+        focusedIndicator = fieldColors.errorCounter,
+    )
     val content: @Composable () -> Unit = {
         Column {
-            OutlinedTextField(
+            UnderlinedTextField(
                 value = currentDomain,
                 onValueChange = { currentDomain = it },
-                label = { Text(stringResource(R.string.profile_selinux_domain)) },
-                isError = !isDomainValid,
+                title = stringResource(R.string.profile_selinux_domain),
+                colors = if (isDomainValid) fieldColors else errorColors,
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Ascii,
                     imeAction = ImeAction.Next
                 ),
-                singleLine = true,
+                clearable = false,
                 enabled = show,
             )
             Spacer(Modifier.height(8.dp))
-            OutlinedTextField(
+            UnderlinedTextField(
                 value = currentRules,
                 onValueChange = { currentRules = it },
-                label = { Text(stringResource(R.string.profile_selinux_rules)) },
-                isError = !isRulesValid,
+                title = stringResource(R.string.profile_selinux_rules),
+                colors = if (isRulesValid) fieldColors else errorColors,
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Ascii
                 ),
                 minLines = 3,
                 maxLines = 10,
+                clearable = false,
                 enabled = show,
             )
         }
@@ -472,6 +481,12 @@ private fun SELinuxDialog(
             CouiDialogDefaults.material(CouiTheme.isDark)
         } else null,
     ) {
-        Column(Modifier.padding(horizontal = CouiDialogDefaults.contentPadding)) { content() }
+        Column(
+            Modifier
+                .padding(horizontal = CouiDialogDefaults.contentPadding - CouiPageDefaults.rowPadding)
+                .padding(bottom = 18.dp),
+        ) {
+            content()
+        }
     }
 }
