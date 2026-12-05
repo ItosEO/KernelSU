@@ -19,8 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemColors
@@ -381,12 +379,12 @@ fun SegmentedDropdownItem(
             modifier = Modifier.widthIn(min = 192.dp),
             expanded = expanded,
             onDismissRequest = { expanded = false },
+            showSelectionCheckmark = true,
             items = items.mapIndexed { index, text ->
                 CouiMenuItem(
                     value = index,
                     text = text,
                     selected = index == safeIndex,
-                    icon = if (index == safeIndex) Icons.Filled.Check else null,
                 )
             },
             onItemClick = { item ->

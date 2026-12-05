@@ -27,6 +27,7 @@ internal fun <T> ManagerTopBarMenu(
                 item.copy(dividerBefore = index == 0)
             },
             onItemClick = { onItemClick(it.value) },
+            showSelectionCheckmark = true,
             offset = DpOffset(0.dp, 4.dp),
         )
     }
