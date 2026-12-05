@@ -21,7 +21,6 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.WideNavigationRail
@@ -40,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.ui.LocalMainPagerState
 
@@ -88,7 +88,7 @@ fun NavigationRailCoui(
         ),
         contentPadding = PaddingValues(vertical = 20.dp),
         header = {
-            IconButton(
+            ManagerActionButton(
                 modifier = Modifier.padding(start = 24.dp),
                 onClick = {
                     scope.launch {

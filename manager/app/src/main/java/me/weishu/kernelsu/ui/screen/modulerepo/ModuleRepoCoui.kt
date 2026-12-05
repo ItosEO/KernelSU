@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
@@ -44,16 +45,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.InstallMobile
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -89,6 +86,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.itos.coui.button.Button
+import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.segmentbutton.SegmentedControl
 import kotlinx.coroutines.CoroutineScope
@@ -104,7 +103,9 @@ import me.weishu.kernelsu.ui.component.coui.CompactSearchListSpacing
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.ExpressiveTabRow
 import me.weishu.kernelsu.ui.component.coui.LocalManagerCouiBodyBackdrop
+import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
 import me.weishu.kernelsu.ui.component.coui.ManagerCouiCompactHeader
+import me.weishu.kernelsu.ui.component.coui.ManagerTextButtonMinWidth
 import me.weishu.kernelsu.ui.component.coui.ManagerTopBarButton
 import me.weishu.kernelsu.ui.component.coui.ManagerTopBarMenu
 import me.weishu.kernelsu.ui.component.coui.ManagerTopBarScrollBehavior
@@ -227,10 +228,11 @@ fun ModuleRepoScreenCoui(
                         Text(text = stringResource(emptyMessage), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(12.dp))
                         Button(
+                            modifier = Modifier.widthIn(min = ManagerTextButtonMinWidth),
+                            text = stringResource(R.string.network_retry),
                             onClick = actions.onRefresh,
-                        ) {
-                            Text(stringResource(R.string.network_retry))
-                        }
+                            style = CouiButtonStyle.Primary,
+                        )
                     }
                 } else {
                     LoadingIndicator()
@@ -624,7 +626,12 @@ private fun LazyItemScope.detailStatus(state: ModuleRepoDetailUiState, onRetry: 
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(12.dp))
-                    Button(onClick = onRetry) { Text(stringResource(R.string.network_retry)) }
+                    Button(
+                        modifier = Modifier.widthIn(min = ManagerTextButtonMinWidth),
+                        text = stringResource(R.string.network_retry),
+                        onClick = onRetry,
+                        style = CouiButtonStyle.Primary,
+                    )
                 }
             }
         }
@@ -726,7 +733,12 @@ private fun ReadmePage(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(12.dp))
-                        Button(onClick = onRetry) { Text(stringResource(R.string.network_retry)) }
+                        Button(
+                            modifier = Modifier.widthIn(min = ManagerTextButtonMinWidth),
+                            text = stringResource(R.string.network_retry),
+                            onClick = onRetry,
+                            style = CouiButtonStyle.Primary,
+                        )
                     }
                 } else {
                     Text(
@@ -922,7 +934,7 @@ private fun ReleaseZipSegmentedItem(
             {
                 val downloadedUri = handle.downloadedUri
                 if (downloadedUri != null) {
-                    FilledTonalButton(
+                    ManagerActionButton(
                         onClick = {
                             scope.launch {
                                 if (isDownloadAvailable(downloadedUri)) {
@@ -932,13 +944,12 @@ private fun ReleaseZipSegmentedItem(
                                 }
                             }
                         },
-                        contentPadding = ButtonDefaults.TextButtonContentPadding
                     ) {
                         val label = stringResource(if (isScript) R.string.script_run else R.string.install)
                         Icon(
                             modifier = Modifier.size(20.dp),
                             imageVector = if (isScript) Icons.Outlined.PlayArrow else Icons.Outlined.InstallMobile,
-                            contentDescription = label
+                            contentDescription = null,
                         )
                         Text(
                             modifier = Modifier.padding(start = 7.dp),
@@ -947,10 +958,9 @@ private fun ReleaseZipSegmentedItem(
                         )
                     }
                 } else {
-                    FilledTonalButton(
+                    ManagerActionButton(
                         onClick = onClickDownload,
                         enabled = !handle.isDownloading,
-                        contentPadding = ButtonDefaults.TextButtonContentPadding
                     ) {
                         if (handle.isDownloading) {
                             CircularWavyProgressIndicator(
@@ -960,8 +970,8 @@ private fun ReleaseZipSegmentedItem(
                         } else {
                             Icon(
                                 modifier = Modifier.size(20.dp),
-                                imageVector = Icons.Outlined.Download,
-                                contentDescription = stringResource(R.string.download)
+                                imageVector = ImageVector.vectorResource(R.drawable.manager_coui_module_download),
+                                contentDescription = null,
                             )
                             Text(
                                 modifier = Modifier.padding(start = 7.dp),
@@ -995,15 +1005,14 @@ private fun InfoLinkItem(
         supportingContent = supporting?.let { { Text(text = it) } },
         trailingContent = url?.takeIf { it.isNotEmpty() }?.let { link ->
             {
-                FilledTonalButton(
-                    modifier = Modifier.defaultMinSize(52.dp, 32.dp),
+                ManagerActionButton(
+                    modifier = Modifier.defaultMinSize(minWidth = 52.dp, minHeight = 40.dp),
                     onClick = { uriHandler.openUri(link) },
-                    contentPadding = ButtonDefaults.TextButtonContentPadding
                 ) {
                     Icon(
                         modifier = Modifier.size(20.dp),
                         imageVector = Icons.Outlined.Link,
-                        contentDescription = null
+                        contentDescription = stringResource(R.string.open),
                     )
                 }
             }

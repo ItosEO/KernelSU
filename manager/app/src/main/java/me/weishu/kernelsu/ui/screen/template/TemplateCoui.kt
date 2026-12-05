@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -30,7 +31,6 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -53,11 +53,14 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.itos.coui.button.Button
+import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.TemplateInfo
 import me.weishu.kernelsu.ui.component.coui.ManagerAddIcon
+import me.weishu.kernelsu.ui.component.coui.ManagerTextButtonMinWidth
 import me.weishu.kernelsu.ui.component.coui.ManagerTopBarMenu
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.coui.ManagerFloatingActionButton
@@ -181,10 +184,11 @@ fun AppProfileTemplateScreenCoui(
                             Text(text = stringResource(R.string.network_offline), color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.height(12.dp))
                             Button(
+                                modifier = Modifier.widthIn(min = ManagerTextButtonMinWidth),
+                                text = stringResource(R.string.network_retry),
                                 onClick = { actions.onRefresh(false) },
-                            ) {
-                                Text(stringResource(R.string.network_retry))
-                            }
+                                style = CouiButtonStyle.Primary,
+                            )
                         }
                     } else {
                         LoadingIndicator()

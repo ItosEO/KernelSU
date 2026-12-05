@@ -23,11 +23,9 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,10 +41,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.itos.coui.button.Button
+import com.itos.coui.button.CouiButtonDefaults
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.script.PreparedScript
 import me.weishu.kernelsu.data.script.ScriptParam
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
+import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
 import me.weishu.kernelsu.ui.component.coui.ManagerLargeTopAppBar
 import me.weishu.kernelsu.ui.component.coui.ManagerTopBarScrollBehavior
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
@@ -121,12 +122,13 @@ internal fun ScriptRunScreenCoui(
                 ScriptInfo(state, prepared, actions)
                 ParamsForm(state, prepared, actions)
                 SourceSection(prepared)
-                Button(
+                ManagerActionButton(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp),
                     enabled = state.canRun,
                     onClick = actions.onRun,
+                    colors = CouiButtonDefaults.primaryColors(),
                 ) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null)
                     Text(stringResource(R.string.script_run), modifier = Modifier.padding(start = 8.dp))
@@ -181,12 +183,11 @@ private fun InstallAnywayCard(actions: ScriptRunActions) {
         .padding(horizontal = 16.dp)) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(stringResource(R.string.script_local_notice), style = MaterialTheme.typography.bodyMedium)
-            OutlinedButton(
+            Button(
+                text = stringResource(R.string.script_install_anyway),
                 onClick = actions.onInstallAsModule,
                 modifier = Modifier.padding(top = 8.dp),
-            ) {
-                Text(stringResource(R.string.script_install_anyway))
-            }
+            )
         }
     }
 }

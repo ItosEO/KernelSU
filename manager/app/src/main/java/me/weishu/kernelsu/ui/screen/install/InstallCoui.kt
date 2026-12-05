@@ -15,9 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,8 +28,11 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
+import com.itos.coui.button.Button
+import com.itos.coui.button.CouiButtonStyle
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
+import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
 import me.weishu.kernelsu.ui.component.coui.ManagerNextIcon
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.coui.ManagerLargeTopAppBar
@@ -140,7 +141,7 @@ internal fun InstallScreenCoui(
                             },
                             trailingContent = {
                                 if (uiState.lkmSelection is LkmSelection.LkmUri) {
-                                    IconButton(onClick = actions.onClearLkm) {
+                                    ManagerActionButton(onClick = actions.onClearLkm) {
                                         Icon(
                                             Icons.Filled.Close,
                                             contentDescription = stringResource(android.R.string.cancel)
@@ -197,9 +198,11 @@ internal fun InstallScreenCoui(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
+                text = stringResource(R.string.install_next),
                 enabled = uiState.installMethod != null,
-                onClick = actions.onNext
-            ) { Text(stringResource(R.string.install_next)) }
+                onClick = actions.onNext,
+                style = CouiButtonStyle.Primary,
+            )
         }
     }
 }
