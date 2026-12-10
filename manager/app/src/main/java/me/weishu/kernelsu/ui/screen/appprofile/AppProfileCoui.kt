@@ -277,7 +277,6 @@ private fun AppProfileInner(
                         exit = shrinkVertically() + fadeOut()
                     ) {
                         RootProfileConfig(
-                            fixedName = true,
                             enabled = mode == Mode.Custom,
                             profile = profile,
                             onProfileChange = onProfileChange

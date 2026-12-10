@@ -124,7 +124,6 @@ fun TemplateEditorScreenCoui(
             )
 
             RootProfileConfig(
-                fixedName = true,
                 enabled = !state.readOnly,
                 profile = toNativeProfile(state.template),
                 onProfileChange = actions.onProfileChange,

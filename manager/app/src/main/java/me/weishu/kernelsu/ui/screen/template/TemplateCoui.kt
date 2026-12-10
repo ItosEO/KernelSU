@@ -71,8 +71,6 @@ import me.weishu.kernelsu.ui.component.coui.TonalCard
 import me.weishu.kernelsu.ui.component.coui.TonalCardDivider
 import me.weishu.kernelsu.ui.component.coui.rememberManagerOverscrollEffect
 import me.weishu.kernelsu.ui.component.coui.withoutTopPadding
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Copy
 
 /**
  * @author weishu
@@ -300,7 +298,7 @@ private fun TopBar(
             },
         ) {
             Icon(
-                imageVector = MiuixIcons.Copy,
+                imageVector = Icons.Filled.ContentCopy,
                 contentDescription = stringResource(id = R.string.app_profile_import_export)
             )
         }

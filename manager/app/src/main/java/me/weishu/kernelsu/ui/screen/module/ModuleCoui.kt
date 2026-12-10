@@ -613,8 +613,7 @@ private fun ModuleShortcutSheet(
                 }
             }
             UnderlinedTextField(
-                value = shortcutState.name,
-                onValueChange = shortcutState::updateName,
+                state = shortcutState.nameField,
                 title = stringResource(R.string.module_shortcut_name_label),
                 contentPadding = PaddingValues(top = 10.dp, bottom = 11.dp),
                 clearable = false,

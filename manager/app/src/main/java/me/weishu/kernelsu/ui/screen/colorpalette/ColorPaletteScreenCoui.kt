@@ -79,7 +79,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.itos.coui.theme.CouiTheme
-import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -96,6 +95,7 @@ import me.weishu.kernelsu.ui.component.coui.TopBarBackButton
 import me.weishu.kernelsu.ui.component.coui.rememberManagerOverscrollEffect
 import me.weishu.kernelsu.ui.component.coui.rememberManagerTopBarScrollBehavior
 import me.weishu.kernelsu.ui.theme.ColorMode
+import me.weishu.kernelsu.ui.theme.PaletteStyle
 import me.weishu.kernelsu.ui.theme.keyColorOptions
 import me.weishu.kernelsu.ui.theme.nativeCouiColorScheme
 import me.weishu.kernelsu.ui.theme.rememberCouiColorScheme
@@ -309,9 +309,8 @@ fun ColorPaletteScreenCoui(
                                 items = listOf(
                                     stringResource(id = R.string.settings_pager_gesture_native),
                                     stringResource(id = R.string.settings_pager_gesture_cross_axis),
-                                    stringResource(id = R.string.settings_pager_gesture_ios_like),
                                 ),
-                                selectedIndex = uiState.pagerInterceptionMode.coerceIn(0, 2),
+                                selectedIndex = uiState.pagerInterceptionMode,
                                 onItemSelected = actions.onSetPagerInterceptionMode,
                             )
                         },

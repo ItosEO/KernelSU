@@ -11,8 +11,6 @@ import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -32,9 +30,7 @@ import com.itos.coui.menu.ProvideCouiMenuBackdrop
 import com.itos.coui.theme.CouiPresets
 import com.itos.coui.theme.CouiTheme
 import com.itos.coui.theme.LocalCouiDarkTheme
-import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
-import com.materialkolor.rememberDynamicColorScheme
 import me.weishu.kernelsu.ui.webui.MonetColorsProvider
 
 private val couiShapes = Shapes(
@@ -108,25 +104,13 @@ internal fun rememberCouiColorScheme(
     isDark: Boolean,
     paletteStyle: PaletteStyle,
     colorSpec: ColorSpec.SpecVersion,
-): ColorScheme {
-    val context = LocalContext.current
-    val wallpaper = if (seedColor == Color.Unspecified) {
-        if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    } else null
-    return rememberDynamicColorScheme(
-        seedColor = seedColor,
-        isDark = isDark,
-        isAmoled = false,
-        style = paletteStyle,
-        specVersion = colorSpec.effectiveFor(paletteStyle),
-        primary = wallpaper?.primary,
-        secondary = wallpaper?.secondary,
-        tertiary = wallpaper?.tertiary,
-        neutral = wallpaper?.surface,
-        neutralVariant = wallpaper?.surfaceVariant,
-        error = wallpaper?.error,
-    )
-}
+): ColorScheme = rememberKernelSUColorScheme(
+    seedColor = seedColor,
+    isDark = isDark,
+    isAmoled = false,
+    paletteStyle = paletteStyle,
+    colorSpec = colorSpec,
+)
 
 internal fun nativeCouiColorScheme(dark: Boolean): ColorScheme {
     val colors = if (dark) CouiPresets.Dark else CouiPresets.Light

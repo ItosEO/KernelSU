@@ -39,7 +39,6 @@ import me.weishu.kernelsu.ui.component.coui.SegmentedListItem
 import me.weishu.kernelsu.ui.component.coui.SegmentedTextField
 import me.weishu.kernelsu.ui.component.profile.dialogs.MultiSelectDialog
 import me.weishu.kernelsu.ui.component.profile.dialogs.SingleSelectDialog
-import me.weishu.kernelsu.ui.util.isSepolicyValid
 
 @Composable
 fun RootProfileConfigCoui(
@@ -416,12 +415,15 @@ private fun SELinuxDialog(
         }
     }
 
-    val isDomainValid = remember(currentDomain) {
-        val regex = Regex("^[a-z_]+:[a-z0-9_]+:[a-z0-9_]+(:[a-z0-9_]+)?$")
-        currentDomain.matches(regex)
+    val draftDomain = currentDomain
+    val draftRules = currentRules
+    val isDomainValid = draftDomain.matches(SELinuxDomainRegex)
+    val rulesValidity = rememberSepolicyValidity(draftRules, active = show)
+    val accept = {
+        if (draftDomain == currentDomain && draftRules == currentRules) {
+            onConfirm(draftDomain, draftRules)
+        }
     }
-    val isRulesValid = !show || remember(currentRules) { isSepolicyValid(currentRules) }
-    val accept = { onConfirm(currentDomain, currentRules) }
     val title = stringResource(R.string.profile_selinux_context)
     val confirmText = stringResource(R.string.confirm)
     val dismissText = stringResource(android.R.string.cancel)
@@ -451,7 +453,7 @@ private fun SELinuxDialog(
                 value = currentRules,
                 onValueChange = { currentRules = it },
                 title = stringResource(R.string.profile_selinux_rules),
-                colors = if (isRulesValid) fieldColors else errorColors,
+                colors = if (rulesValidity == false) errorColors else fieldColors,
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Ascii
@@ -472,7 +474,7 @@ private fun SELinuxDialog(
         confirmAction = CouiDialogAction(
             confirmText,
             accept,
-            enabled = show && isDomainValid && isRulesValid,
+            enabled = show && isDomainValid && rulesValidity == true,
             style = CouiDialogActionStyle.Primary,
         ),
         dismissAction = CouiDialogAction(dismissText, onDismiss, enabled = show),

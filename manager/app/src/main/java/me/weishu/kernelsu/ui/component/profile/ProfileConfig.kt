@@ -44,7 +44,6 @@ fun AppProfileConfig(
 @Composable
 fun RootProfileConfig(
     modifier: Modifier = Modifier,
-    fixedName: Boolean,
     enabled: Boolean = true,
     profile: Natives.Profile,
     onProfileChange: (Natives.Profile) -> Unit,
@@ -52,7 +51,6 @@ fun RootProfileConfig(
     when (LocalUiMode.current) {
         UiMode.Miuix -> RootProfileConfigMiuix(
             modifier = modifier,
-            fixedName = fixedName,
             enabled = enabled,
             profile = profile,
             onProfileChange = onProfileChange
