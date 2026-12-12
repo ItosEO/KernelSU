@@ -53,7 +53,7 @@ class WebUIActivity : ComponentActivity() {
 
             DisposableEffect(prefs) {
                 val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                    if (key in listOf("color_mode", COUI_KEY_COLOR_PREF, "key_color", "color_style", "color_spec")) {
+                    if (key in listOf("color_mode", COUI_KEY_COLOR_PREF, "key_color", "color_style", "color_spec", "miuix_pure_black")) {
                         appSettings = ThemeController.getAppSettings()
                     } else if (key == "ui_mode") {
                         uiModeValue = settingsRepo.uiMode

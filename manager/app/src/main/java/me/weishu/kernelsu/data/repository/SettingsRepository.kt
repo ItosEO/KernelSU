@@ -10,6 +10,7 @@ interface SettingsRepository {
     var miuixMonet: Boolean
     /** null uses the native COUI palette, 0 follows the wallpaper. */
     var couiKeyColor: Int?
+    var miuixPureBlack: Boolean
     var keyColor: Int
     var colorStyle: String
     var colorSpec: String
@@ -18,7 +19,6 @@ interface SettingsRepository {
     var pagerInterceptionMode: Int
     var enableBlur: Boolean
     var enableFloatingBottomBar: Boolean
-    var enableFloatingBottomBarBlur: Boolean
     var enableNavigationBadge: Boolean
     var navigationRailExpanded: Boolean
     var pageScale: Float

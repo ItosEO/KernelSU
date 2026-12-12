@@ -62,6 +62,7 @@ data class AppSettings(
     val paletteStyle: PaletteStyle,
     val colorSpec: ColorSpec.SpecVersion,
     val couiKeyColor: Int? = null,
+    val miuixPureBlack: Boolean = false,
 )
 
 val PaletteStyle.supportsSpec2025: Boolean
@@ -110,7 +111,11 @@ object ThemeController {
             ColorSpec.SpecVersion.SPEC_2025
         }
 
-        return AppSettings(colorMode, keyColor, paletteStyle, colorSpec, couiKeyColor = repo.couiKeyColor)
+        return AppSettings(
+            colorMode, keyColor, paletteStyle, colorSpec,
+            couiKeyColor = repo.couiKeyColor,
+            miuixPureBlack = repo.miuixPureBlack,
+        )
     }
 }
 
@@ -155,7 +160,6 @@ val LocalEnableBlur = staticCompositionLocalOf { false }
 
 val LocalEnableFloatingBottomBar = staticCompositionLocalOf { false }
 
-val LocalEnableFloatingBottomBarBlur = staticCompositionLocalOf { false }
 
 val LocalEnableNavigationBadge = staticCompositionLocalOf { true }
 
