@@ -1,7 +1,11 @@
 package me.weishu.kernelsu.ui.component.dialog
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.res.stringResource
@@ -79,10 +83,20 @@ fun ConfirmDialogCoui(
 
 @Composable
 private fun ConfirmMarkdown(visuals: ConfirmDialogVisuals, content: String) {
-    MarkdownContent(
-        content = content,
-        isMarkdown = !visuals.isHtml,
-        restrictedBaseUrl = RegistryUrls.DEFAULT_BASE_URL.takeIf { visuals.isRestricted || visuals.isHtml },
-        scrollable = false,
-    )
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                start = CouiDialogDefaults.contentPadding,
+                end = CouiDialogDefaults.contentPadding,
+                bottom = CouiDialogDefaults.messageBottom,
+            ),
+    ) {
+        MarkdownContent(
+            content = content,
+            isMarkdown = !visuals.isHtml,
+            restrictedBaseUrl = RegistryUrls.DEFAULT_BASE_URL.takeIf { visuals.isRestricted || visuals.isHtml },
+            scrollable = false,
+        )
+    }
 }
