@@ -11,6 +11,7 @@ import com.itos.coui.dialog.CouiDialogActionStyle
 import com.itos.coui.dialog.CouiSingleChoiceItem
 import com.itos.coui.dialog.SingleChoiceDialog
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.ui.component.dialog.couiDialogPlacement
 import androidx.compose.ui.res.stringResource
 
 @Composable
@@ -35,6 +36,7 @@ fun <T : Any> SingleSelectDialogCoui(
     SingleChoiceDialog(
         visible = visible,
         title = title,
+        placement = couiDialogPlacement(),
         items = items.map { CouiSingleChoiceItem(value = it, text = itemTitle(it)) },
         selectedValue = selected,
         onItemSelected = { selected = it },

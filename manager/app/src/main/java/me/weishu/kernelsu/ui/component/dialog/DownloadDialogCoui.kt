@@ -43,6 +43,7 @@ fun DownloadDialogCoui(
         visible = show,
         onDismissRequest = { if (show) onDismiss() },
         title = title,
+        placement = couiDialogPlacement(),
         confirmAction = CouiDialogAction(confirmText, { onConfirm(url.trim()) }, enabled = show && valid),
         dismissAction = CouiDialogAction(dismissText, onDismiss, enabled = show),
         backdrop = backdrop,

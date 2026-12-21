@@ -75,6 +75,7 @@ import me.weishu.kernelsu.ui.component.coui.TonalCard
 import me.weishu.kernelsu.ui.component.coui.TopBarBackButton
 import me.weishu.kernelsu.ui.component.coui.rememberManagerOverscrollEffect
 import me.weishu.kernelsu.ui.component.coui.withoutTopPadding
+import me.weishu.kernelsu.ui.component.dialog.couiDialogPlacement
 import me.weishu.kernelsu.ui.component.statustag.StatusTag
 import me.weishu.kernelsu.ui.util.SulogEntry
 import me.weishu.kernelsu.ui.util.SulogEventFilter
@@ -436,6 +437,7 @@ private fun SulogDetailDialog(
         visible = entry != null,
         onDismissRequest = { if (entry != null) onDismiss() },
         title = title,
+        placement = couiDialogPlacement(),
         confirmAction = CouiDialogAction(confirmText, onDismiss, enabled = entry != null),
         backdrop = backdrop,
         material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {

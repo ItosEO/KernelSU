@@ -15,6 +15,7 @@ import com.itos.coui.layout.Divider as CouiDivider
 import com.itos.coui.menu.rememberCouiWindowBackdrop
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.ui.component.dialog.couiDialogPlacement
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.coui.LocalCouiListSurface
 import me.weishu.kernelsu.ui.component.coui.SegmentedListItem
@@ -66,6 +67,7 @@ fun UninstallDialogCoui(
         visible = show,
         onDismissRequest = onDismissRequest,
         title = stringResource(R.string.settings_uninstall),
+        placement = couiDialogPlacement(),
         confirmAction = CouiDialogAction(
             stringResource(android.R.string.cancel), onDismissRequest, enabled = show,
         ),

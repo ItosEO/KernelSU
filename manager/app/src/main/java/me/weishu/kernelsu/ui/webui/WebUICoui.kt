@@ -21,6 +21,7 @@ import com.itos.coui.dialog.Dialog as CouiDialog
 import com.itos.coui.menu.rememberCouiWindowBackdrop
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.ui.component.dialog.couiDialogPlacement
 
 @Composable
 fun HandleWebUIEventCoui(
@@ -111,7 +112,7 @@ private fun WebUICouiDialog(
     onConfirm: () -> Unit,
     message: String? = null,
     onCancel: (() -> Unit)? = null,
-    placement: CouiDialogPlacement = CouiDialogPlacement.Bottom,
+    placement: CouiDialogPlacement = couiDialogPlacement(),
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val cancelText = stringResource(android.R.string.cancel)

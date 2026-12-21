@@ -1,13 +1,18 @@
 package me.weishu.kernelsu.ui.component.dialog
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogActionColors
 import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.CouiDialogPlacement
 import com.itos.coui.dialog.Dialog as CouiDialog
 import com.itos.coui.dialog.LoadingDialog as CouiLoadingDialog
 import com.itos.coui.menu.rememberCouiWindowBackdrop
@@ -15,6 +20,14 @@ import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.registry.RegistryUrls
 import me.weishu.kernelsu.ui.component.markdown.MarkdownContent
+
+@Composable
+internal fun couiDialogPlacement(): CouiDialogPlacement =
+    if (LocalConfiguration.current.smallestScreenWidthDp >= 600) {
+        CouiDialogPlacement.Center
+    } else {
+        CouiDialogPlacement.Bottom
+    }
 
 @Composable
 fun LoadingDialogCoui(showDialog: MutableState<Boolean>) {
@@ -68,6 +81,7 @@ fun ConfirmDialogCoui(
         onDismissRequest = { if (showDialog.value) close() },
         title = visuals.title,
         message = visuals.content.takeUnless { useMarkdown },
+        placement = couiDialogPlacement(),
         confirmAction = CouiDialogAction(confirmText, accept, enabled = showDialog.value, colors = destructiveColors),
         dismissAction = CouiDialogAction(dismissText, close, enabled = showDialog.value),
         backdrop = backdrop,
@@ -79,10 +93,18 @@ fun ConfirmDialogCoui(
 
 @Composable
 private fun ConfirmMarkdown(visuals: ConfirmDialogVisuals, content: String) {
-    MarkdownContent(
-        content = content,
-        isMarkdown = !visuals.isHtml,
-        restrictedBaseUrl = RegistryUrls.DEFAULT_BASE_URL.takeIf { visuals.isRestricted || visuals.isHtml },
-        scrollable = false,
-    )
+    Box(
+        Modifier.padding(
+            start = CouiDialogDefaults.contentPadding,
+            end = CouiDialogDefaults.contentPadding,
+            bottom = CouiDialogDefaults.messageBottom,
+        )
+    ) {
+        MarkdownContent(
+            content = content,
+            isMarkdown = !visuals.isHtml,
+            restrictedBaseUrl = RegistryUrls.DEFAULT_BASE_URL.takeIf { visuals.isRestricted || visuals.isHtml },
+            scrollable = false,
+        )
+    }
 }

@@ -37,6 +37,7 @@ import me.weishu.kernelsu.toRootProfileFlags
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
 import me.weishu.kernelsu.ui.component.coui.SegmentedListItem
 import me.weishu.kernelsu.ui.component.coui.SegmentedTextField
+import me.weishu.kernelsu.ui.component.dialog.couiDialogPlacement
 import me.weishu.kernelsu.ui.component.profile.dialogs.MultiSelectDialog
 import me.weishu.kernelsu.ui.component.profile.dialogs.SingleSelectDialog
 
@@ -471,6 +472,7 @@ private fun SELinuxDialog(
         visible = show,
         onDismissRequest = { if (show) onDismiss() },
         title = title,
+        placement = couiDialogPlacement(),
         confirmAction = CouiDialogAction(
             confirmText,
             accept,

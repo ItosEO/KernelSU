@@ -6,6 +6,7 @@ import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.Dialog as CouiDialog
 import com.itos.coui.menu.rememberCouiWindowBackdrop
 import com.itos.coui.theme.CouiTheme
+import me.weishu.kernelsu.ui.component.dialog.couiDialogPlacement
 
 @Composable
 internal fun JailbreakFlashWarningDialogCoui(
@@ -22,6 +23,7 @@ internal fun JailbreakFlashWarningDialogCoui(
         onDismissRequest = onDismiss,
         title = title,
         message = message,
+        placement = couiDialogPlacement(),
         confirmAction = CouiDialogAction(confirmText, onConfirm, enabled = confirmEnabled),
         dismissAction = CouiDialogAction(cancelText, onDismiss),
         backdrop = backdrop,

@@ -15,6 +15,7 @@ import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
 import me.weishu.kernelsu.ui.component.coui.SegmentedRadioItem
+import me.weishu.kernelsu.ui.component.dialog.couiDialogPlacement
 import me.weishu.kernelsu.ui.util.getCurrentKmi
 import me.weishu.kernelsu.ui.util.getSupportedKmis
 
@@ -68,6 +69,7 @@ fun ChooseKmiDialogCoui(
         visible = show,
         onDismissRequest = dismiss,
         title = title,
+        placement = couiDialogPlacement(),
         confirmAction = CouiDialogAction(confirmText, confirm, enabled = show && canConfirm),
         dismissAction = CouiDialogAction(cancelText, dismiss, enabled = show),
         backdrop = backdrop,
