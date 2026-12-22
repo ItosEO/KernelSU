@@ -40,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
@@ -66,6 +67,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import com.itos.coui.backdrop.couiBackdrop
 import com.itos.coui.backdrop.rememberCouiBackdrop
 import com.itos.coui.menu.ProvideCouiMenuBackdrop
+import com.itos.coui.menu.rememberCouiWindowBackdrop
 import com.itos.coui.search.SearchBar as CouiSearchBar
 import com.itos.coui.search.rememberCouiSearchBarState
 import com.itos.coui.theme.CouiTheme
@@ -125,10 +127,11 @@ fun SearchAppBar(
     val horizontalInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
     val sharedState = scrollBehavior?.takeIf { it.sharedSearchSurface }?.coui?.state
     val searchGesture = LocalToolbarPagerGestures.current?.toolbarControl() ?: Modifier
+    val liftProgress by animateFloatAsState(if (isContentScrolled()) 1f else 0f, label = "searchLift")
+    val shadowProgress = maxOf(liftProgress, sharedState?.collapsedFraction ?: 0f)
     // Keep the fade inside the space before the first card at rest.
     val compactBlurExtension = CompactSearchListSpacing - 2.dp
     val searchField: @Composable () -> Unit = {
-        val liftProgress by animateFloatAsState(if (isContentScrolled()) 1f else 0f, label = "searchLift")
         Box(
             Modifier.fillMaxWidth().windowInsetsPadding(horizontalInsets)
                 .then(searchGesture)
@@ -146,7 +149,7 @@ fun SearchAppBar(
                 placeholder = searchHint,
                 cancelText = cancelText,
                 clearDescription = clearText,
-                shadowProgress = liftProgress,
+                shadowProgress = shadowProgress,
             )
         }
     }
@@ -162,6 +165,13 @@ fun SearchAppBar(
         val density = LocalDensity.current
         val expandedHeight = CouiTopAppBarDefaults.expandedHeight
         val collapsedHeight = CouiTopAppBarDefaults.collapsedHeight
+        val titleAlpha by transition.animateFloat(
+            transitionSpec = {
+                if (targetState) tween(durationMillis = 120)
+                else tween(durationMillis = 200, delayMillis = 80)
+            },
+            label = "searchTitleAlpha",
+        ) { if (it) 0f else 1f }
         TopAppBarSurface(
             modifier = Modifier.fillMaxWidth(),
             backdrop = toolbarBackdrop,
@@ -175,13 +185,14 @@ fun SearchAppBar(
             },
         ) {
             Column {
-                CouiSearchHeaderTitle(sharedState, title, navigationIcon, actions)
+                CouiSearchHeaderTitle(sharedState, title, navigationIcon, actions) { titleAlpha }
                 searchField()
             }
         }
     }
 
     if (showOverlay) {
+        val hostBackdrop = rememberCouiWindowBackdrop() ?: toolbarBackdrop
         Dialog(
             onDismissRequest = closeSearch,
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -193,8 +204,8 @@ fun SearchAppBar(
                 onDispose { expandedSearchBounds = null }
             }
             val background = CouiTheme.colorScheme.background
-            // The moving capsule still needs the page behind the translucent overlay.
-            val backdrop = rememberCouiBackdrop(parent = toolbarBackdrop)
+            val backdrop = rememberCouiBackdrop()
+            var bodyCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
             val density = LocalDensity.current
             ProvideCouiMenuBackdrop { windowSource ->
                 Scaffold(
@@ -206,7 +217,8 @@ fun SearchAppBar(
                             modifier = Modifier.fillMaxWidth(),
                             backdrop = backdrop,
                             bottomExtension = compactBlurExtension,
-                            backgroundAlpha = progress,
+                            // The host window already contains the blurred list behind the moving field.
+                            backgroundAlpha = if (transition.currentState && targetExpanded) 1f else 0f,
                             gradientColor = background,
                         ) {
                             Box(
@@ -242,6 +254,7 @@ fun SearchAppBar(
                                                 placeholder = searchHint,
                                                 cancelText = cancelText,
                                                 clearDescription = clearText,
+                                                shadowProgress = shadowProgress,
                                             )
                                         }
                                     }
@@ -254,6 +267,11 @@ fun SearchAppBar(
                 ) { padding ->
                     Box(
                         Modifier.fillMaxSize().couiBackdrop(backdrop)
+                            .onGloballyPositioned { bodyCoordinates = it }
+                            .drawBehind {
+                                // Draw the fading title and moving field in the same window during handoff.
+                                if (progress < 1f) bodyCoordinates?.let { hostBackdrop.draw(this, it) }
+                            }
                             .background(background.copy(alpha = progress)).consumeWindowInsets(padding)
                     ) {
                         val bottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -285,6 +303,7 @@ private fun CouiSearchHeaderTitle(
     title: @Composable () -> Unit,
     navigationIcon: (@Composable () -> Unit)?,
     actions: (@Composable () -> Unit)?,
+    titleAlpha: () -> Float,
 ) {
     val colors = CouiTopAppBarDefaults.colors()
     val compactStyle = CouiTopAppBarDefaults.titleTextStyle()
@@ -342,6 +361,7 @@ private fun CouiSearchHeaderTitle(
             navigation.placeRelative(edge, (buttonRowHeight - navigation.height) / 2, zIndex = 1f)
             action.placeRelative(width - edge - action.width, (buttonRowHeight - action.height) / 2, zIndex = 1f)
             titleNode.placeRelativeWithLayer(titleX.roundToInt(), titleY.roundToInt().coerceAtLeast(0)) {
+                alpha = titleAlpha()
                 scaleX = scale
                 scaleY = scale
                 transformOrigin = titleOrigin
